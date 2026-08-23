@@ -55,8 +55,8 @@ in the reaction-cleanup path was hardened. See
       dashboard pre-fills forms from the prior submission. Also carried
       forward the real "Data usage" checkboxes and privacy policy URL,
       which the earlier draft had only paraphrased, not reproduced.
-- [x] Submitted via Chrome Web Store Developer Dashboard, 2026-08-22
-      (pending review)
+- [x] Submitted via Chrome Web Store Developer Dashboard, 2026-08-22.
+      Approved 2026-08-23, live on the store.
 
 ## Known gaps in the v1.0.0 record
 
