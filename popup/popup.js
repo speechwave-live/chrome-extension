@@ -134,7 +134,7 @@ connectBtn.addEventListener("click", () => {
         const messages = {
           not_found: "Talk not found",
           unauthorized: "Invalid API key or you don't own this talk",
-          capacity_reached: "Talk is at capacity",
+          capacity_reached: "Too many Speechwave connections on this account. Close one and try again.",
           email_not_confirmed: "Please confirm your email before using the extension",
         };
         setError(messages[response.error] || "Connection failed");
@@ -199,7 +199,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     setSlideIndicator(msg.slide);
   } else if (msg.type === "CONNECT_ERROR") {
     const messages = {
-      capacity_reached: "Talk is at capacity",
+      capacity_reached: "Too many Speechwave connections on this account. Close one and try again.",
       unauthorized: "Invalid API key or you don't own this talk",
       email_not_confirmed: "Please confirm your email before using the extension",
       not_found: "Talk not found",
