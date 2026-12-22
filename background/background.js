@@ -208,7 +208,7 @@ function connect(slug, apiKey, onResult) {
     if (socket === s) {
       socket = null;
       channel = null;
-      notifyPopup({ type: 'CONNECT_ERROR', reason: 'key_updated' });
+      notifyPopup({ type: 'CONNECT_ERROR', reason: 'closed_by_server' });
     }
   });
 }

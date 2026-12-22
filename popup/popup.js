@@ -31,7 +31,7 @@ const CONNECT_ERROR_MESSAGES = {
   unsupported_api_version: "This version of the extension is out of date. Update it in the Chrome Web Store.",
   // The background's own reason for any channel close the server starts. That
   // is a regenerated API key or a deleted account, and it can't tell which.
-  key_updated: "Speechwave ended this connection. If you regenerated your API key, paste the new one.",
+  closed_by_server: "Speechwave ended this connection. If you regenerated your API key, paste the new one.",
 };
 
 let currentSessionId = null;
