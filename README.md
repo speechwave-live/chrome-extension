@@ -135,7 +135,7 @@ The content script polls the adapter every 500ms via `setInterval`. When the sli
 | `bin/dev_mode_on` | Enable dev mode: `DEV_MODE=true` + localhost host permission |
 | `bin/dev_mode_off` | Disable dev mode: `DEV_MODE=false` + remove localhost host permission |
 | `bin/create_submission_zip.sh` | Build a Chrome Web Store submission zip from the current source |
-| `tests/` | Jest tests for popup, content, background, fireworks, adapters |
+| `tests/` | Jest tests for popup, content, background, fireworks, adapters, e2e support helpers |
 | `tests/setup/` | Chrome API mocks for test environment |
 | `tests/fixtures/` | DOM snapshots for adapter tests |
 

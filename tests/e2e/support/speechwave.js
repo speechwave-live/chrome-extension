@@ -1,7 +1,27 @@
 const { execFileSync } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
 const SPEECHWAVE_ROOT = path.join(__dirname, "..", "..", "..", "..", "speechwave");
+
+// The seed and cleanup scripts live in the speechwave repo. Their file names,
+// arguments and printed lines are a contract described in
+// scripts/extension_e2e/README.md over there.
+const SEED_SCRIPT = "scripts/extension_e2e/seed_active_session.exs";
+const CLEANUP_SCRIPT = "scripts/extension_e2e/cleanup_test_users.exs";
+
+// Fail with a readable message instead of a `mix` exception when the
+// speechwave checkout doesn't have the script (an old branch, or a rename).
+function requireServerScript(root, relPath) {
+  const fullPath = path.join(root, relPath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(
+      `Missing speechwave script: ${fullPath}\n` +
+        "The e2e suite needs a speechwave checkout that includes the scripts " +
+        "added in speechwave-live/speechwave#47. Update it to main."
+    );
+  }
+}
 
 function parseKeyValueOutput(output) {
   const result = {};
@@ -13,11 +33,11 @@ function parseKeyValueOutput(output) {
 }
 
 function seedTalk(email) {
-  const output = execFileSync(
-    "mix",
-    ["run", "scripts/manual_tests/seed_active_session.exs", email],
-    { cwd: SPEECHWAVE_ROOT, encoding: "utf8" }
-  );
+  requireServerScript(SPEECHWAVE_ROOT, SEED_SCRIPT);
+  const output = execFileSync("mix", ["run", SEED_SCRIPT, email], {
+    cwd: SPEECHWAVE_ROOT,
+    encoding: "utf8",
+  });
   const result = parseKeyValueOutput(output);
   // `mix run` in the dev environment interleaves Ecto debug query logging
   // into stdout alongside the script's key=value output, so verify parsing
@@ -54,10 +74,11 @@ function fetchApiKey(email) {
 }
 
 function cleanupTestUser() {
-  execFileSync("mix", ["run", "scripts/manual_tests/cleanup_manual_test_users.exs"], {
+  requireServerScript(SPEECHWAVE_ROOT, CLEANUP_SCRIPT);
+  execFileSync("mix", ["run", CLEANUP_SCRIPT], {
     cwd: SPEECHWAVE_ROOT,
     stdio: "inherit",
   });
 }
 
-module.exports = { seedTalk, fetchApiKey, cleanupTestUser };
+module.exports = { seedTalk, fetchApiKey, cleanupTestUser, requireServerScript };

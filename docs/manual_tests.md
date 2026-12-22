@@ -14,7 +14,9 @@ a merge gate.
 ## Prerequisites
 
 - The `speechwave` repo checked out as a sibling directory: `../speechwave`
-  relative to this repo (see `AGENTS.md`).
+  relative to this repo (see `AGENTS.md`), on a `main` recent enough to have
+  `scripts/extension_e2e/` (added in speechwave-live/speechwave#47). The suite
+  seeds and cleans up its test data with those scripts.
 - `npm install && npx playwright install chromium` (once).
 - speechwave's DB migrated at least once (`mix ecto.setup` in `../speechwave`).
 
