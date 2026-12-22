@@ -227,7 +227,8 @@ describe("reopening the popup during a session", () => {
   let stored;
 
   // Opens a fresh popup over `stored`, which outlives it the way
-  // chrome.storage.local does. Like Chrome, get returns only the keys asked for.
+  // chrome.storage.local does. Like Chrome, get returns only the keys asked for
+  // (but it does not fill in defaults).
   function openPopup() {
     chrome.storage.sync.get.mockImplementation((_keys, callback) => callback({ apiKey: "test-key" }));
     chrome.storage.local.get.mockImplementation((keys, callback) => {

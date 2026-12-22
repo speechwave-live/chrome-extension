@@ -150,9 +150,7 @@ connectBtn.addEventListener("click", () => {
   if (connected) {
     chrome.runtime.sendMessage({ type: "DISCONNECT" }, (response) => {
       setStatus(false);
-      currentSessionId = null;
-      chrome.storage.local.remove(["sessionId", "sessionLabel"]);
-      setSessionUI(false);
+      clearSession();
     });
   } else {
     const slug = slugInput.value.trim();
@@ -168,14 +166,18 @@ connectBtn.addEventListener("click", () => {
 });
 
 // --- Session ---
+function clearSession() {
+  currentSessionId = null;
+  chrome.storage.local.remove(["sessionId", "sessionLabel"]);
+  setSessionUI(false);
+}
+
 sessionBtn.addEventListener("click", () => {
   setError(null);
   if (currentSessionId) {
     chrome.runtime.sendMessage({ type: "STOP_SESSION", sessionId: currentSessionId }, (response) => {
       if (response?.stopped) {
-        currentSessionId = null;
-        chrome.storage.local.remove(["sessionId", "sessionLabel"]);
-        setSessionUI(false);
+        clearSession();
       }
     });
   } else {
