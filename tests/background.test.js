@@ -591,12 +591,7 @@ describe("stale connection handlers", () => {
 // ---------------------------------------------------------------------------
 
 describe("channel closed by the server", () => {
-  test("disconnects and sends CONNECT_ERROR closed_by_server to the popup", () => {
-    const { messageHandler } = loadBackground();
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
-
-    mockChannel._closeHandler();
-
+  function expectServerCloseReported(messageHandler) {
     expect(chrome.runtime.sendMessage.mock.calls.map(([msg]) => msg)).toContainEqual({
       type: "CONNECT_ERROR",
       reason: "closed_by_server",
@@ -604,6 +599,15 @@ describe("channel closed by the server", () => {
     const status = jest.fn();
     messageHandler({ type: "GET_STATUS" }, {}, status);
     expect(status).toHaveBeenCalledWith({ connected: false, slide: 0 });
+  }
+
+  test("disconnects and sends CONNECT_ERROR closed_by_server to the popup", () => {
+    const { messageHandler } = loadBackground();
+    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+
+    mockChannel._closeHandler();
+
+    expectServerCloseReported(messageHandler);
   });
 
   test("reports the close after the user disconnected and connected again", () => {
@@ -614,13 +618,7 @@ describe("channel closed by the server", () => {
 
     mockChannel._closeHandler();
 
-    expect(chrome.runtime.sendMessage.mock.calls.map(([msg]) => msg)).toContainEqual({
-      type: "CONNECT_ERROR",
-      reason: "closed_by_server",
-    });
-    const status = jest.fn();
-    messageHandler({ type: "GET_STATUS" }, {}, status);
-    expect(status).toHaveBeenCalledWith({ connected: false, slide: 0 });
+    expectServerCloseReported(messageHandler);
   });
 
   test("reports the close after the user switched talks", () => {
@@ -630,13 +628,7 @@ describe("channel closed by the server", () => {
 
     mockChannel._closeHandler();
 
-    expect(chrome.runtime.sendMessage.mock.calls.map(([msg]) => msg)).toContainEqual({
-      type: "CONNECT_ERROR",
-      reason: "closed_by_server",
-    });
-    const status = jest.fn();
-    messageHandler({ type: "GET_STATUS" }, {}, status);
-    expect(status).toHaveBeenCalledWith({ connected: false, slide: 0 });
+    expectServerCloseReported(messageHandler);
   });
 
   test("ignores a late close of the previous talk's channel", () => {
