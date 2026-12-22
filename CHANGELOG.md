@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The popup said your API key was regenerated whenever Speechwave ended the
   connection, even when the account had been deleted. The message is now
   accurate in both cases.
+- The popup showed "Session active" instead of the session's label, such as
+  "Session 3", after you closed and reopened it during a session.
 
 ## [1.0.1] - 2026-08-22
 

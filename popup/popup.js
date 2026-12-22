@@ -151,7 +151,7 @@ connectBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "DISCONNECT" }, (response) => {
       setStatus(false);
       currentSessionId = null;
-      chrome.storage.local.remove("sessionId");
+      chrome.storage.local.remove(["sessionId", "sessionLabel"]);
       setSessionUI(false);
     });
   } else {
@@ -174,7 +174,7 @@ sessionBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "STOP_SESSION", sessionId: currentSessionId }, (response) => {
       if (response?.stopped) {
         currentSessionId = null;
-        chrome.storage.local.remove("sessionId");
+        chrome.storage.local.remove(["sessionId", "sessionLabel"]);
         setSessionUI(false);
       }
     });
@@ -182,7 +182,7 @@ sessionBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "START_SESSION" }, (response) => {
       if (response?.session_id) {
         currentSessionId = response.session_id;
-        chrome.storage.local.set({ sessionId: response.session_id });
+        chrome.storage.local.set({ sessionId: response.session_id, sessionLabel: response.label });
         setSessionUI(true, response.label);
         checkSlidesTabs();
       } else if (response?.error) {
@@ -202,11 +202,12 @@ chrome.storage.sync.get(["apiKey"], ({ apiKey }) => {
     storedApiKey = apiKey;
     showMain();
 
-    chrome.storage.local.get(["slug", "sessionId"], ({ slug, sessionId }) => {
+    chrome.storage.local.get(["slug", "sessionId", "sessionLabel"], ({ slug, sessionId, sessionLabel }) => {
       if (slug) slugInput.value = slug;
       if (sessionId) {
         currentSessionId = sessionId;
-        setSessionUI(true, "Session active");
+        // No label is saved if the session began before the extension stored it.
+        setSessionUI(true, sessionLabel || "Session active");
       }
     });
 
