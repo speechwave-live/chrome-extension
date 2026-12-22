@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accurate in both cases.
 - The popup showed "Session active" instead of the session's label, such as
   "Session 3", after you closed and reopened it during a session.
+- The popup kept showing "Connected" when Speechwave ended the connection, if
+  you had disconnected or switched talks earlier.
 
 ## [1.0.1] - 2026-08-22
 

@@ -19,7 +19,6 @@ const MAX_TIMEOUT_MS = 2147483647;
 let socket = null;
 let channel = null;
 let currentSlide = 0;
-let intentionalDisconnect = false;
 let debugEnabled = false;
 let lastKnownSettings = null;
 let lastKnownTuning = null;
@@ -126,7 +125,6 @@ function reconnectFromStorage() {
 function connect(slug, apiKey, onResult) {
   // Tear down any existing connection first
   if (socket) {
-    intentionalDisconnect = true;
     socket.disconnect();
     socket = null;
     channel = null;
@@ -200,10 +198,6 @@ function connect(slug, apiKey, onResult) {
     });
 
   c.onClose(() => {
-    if (intentionalDisconnect) {
-      intentionalDisconnect = false;
-      return;
-    }
     s.disconnect();
     if (socket === s) {
       socket = null;
@@ -226,7 +220,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
   } else if (msg.type === 'DISCONNECT') {
     if (socket) {
-      intentionalDisconnect = true;
       socket.disconnect();
       socket = null;
       channel = null;
