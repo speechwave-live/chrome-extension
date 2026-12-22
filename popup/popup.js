@@ -19,6 +19,18 @@ const errorMsg = document.getElementById("error-msg");
 const cancelSetup = document.getElementById("cancel-setup");
 const debugToggle = document.getElementById("debug-toggle");
 
+// Messages for the reasons the server gives when it refuses a channel join.
+// They arrive two ways: as the reply to the popup's own SET_SLUG, or as a
+// CONNECT_ERROR when the background reconnects on its own. Both share this
+// map so the two paths always show the same text.
+const CONNECT_ERROR_MESSAGES = {
+  not_found: "Talk not found",
+  unauthorized: "Invalid API key or you don't own this talk",
+  connection_limit_reached: "Too many Speechwave connections on this account. Close one and try again.",
+  unsupported_api_version: "This version of the extension is out of date. Update it in the Chrome Web Store.",
+  key_updated: "Your API key was regenerated. Please update it in the extension.",
+};
+
 let currentSessionId = null;
 let storedApiKey = null;
 let connected = false;
@@ -131,13 +143,7 @@ connectBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "SET_SLUG", slug, apiKey: storedApiKey }, (response) => {
       setStatus(response?.connected ?? false);
       if (response?.error) {
-        const messages = {
-          not_found: "Talk not found",
-          unauthorized: "Invalid API key or you don't own this talk",
-          capacity_reached: "Too many Speechwave connections on this account. Close one and try again.",
-          email_not_confirmed: "Please confirm your email before using the extension",
-        };
-        setError(messages[response.error] || "Connection failed");
+        setError(CONNECT_ERROR_MESSAGES[response.error] || "Connection failed");
       }
     });
   }
@@ -162,7 +168,7 @@ sessionBtn.addEventListener("click", () => {
         setSessionUI(true, response.label);
       } else if (response?.error) {
         const messages = {
-          session_limit_reached: "Monthly session limit reached",
+          monthly_session_limit_reached: "Monthly session limit reached",
           not_connected: "Not connected to a talk",
         };
         setError(messages[response.error] || "Could not start session");
@@ -198,14 +204,7 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === "SLIDE_CHANGED") {
     setSlideIndicator(msg.slide);
   } else if (msg.type === "CONNECT_ERROR") {
-    const messages = {
-      capacity_reached: "Too many Speechwave connections on this account. Close one and try again.",
-      unauthorized: "Invalid API key or you don't own this talk",
-      email_not_confirmed: "Please confirm your email before using the extension",
-      not_found: "Talk not found",
-      key_updated: "Your API key was regenerated. Please update it in the extension.",
-    };
-    setError(messages[msg.reason] || "Connection failed");
+    setError(CONNECT_ERROR_MESSAGES[msg.reason] || "Connection failed");
     setStatus(false);
   }
 });

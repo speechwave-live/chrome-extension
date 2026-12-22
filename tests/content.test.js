@@ -59,15 +59,15 @@ describe("overlay", () => {
 });
 
 const FULL_TUNING = {
-  default_overlay_size_percent: 20,
-  min_overlay_size_percent: 10,
-  overlay_margin_px: 8,
+  default_reaction_overlay_size_percent: 20,
+  min_reaction_overlay_size_percent: 10,
+  reaction_overlay_margin_px: 8,
   emoji_font_size_ratio: 0.14,
-  firework_font_size_ratio: 0.12,
-  firework_center_x_ratio: 0.5,
-  firework_center_y_ratio: 0.5,
-  firework_spread_min_ratio: 0.375,
-  firework_spread_range_ratio: 0.25,
+  fireworks_font_size_ratio: 0.12,
+  fireworks_center_x_ratio: 0.5,
+  fireworks_center_y_ratio: 0.5,
+  fireworks_spread_min_ratio: 0.375,
+  fireworks_spread_range_ratio: 0.25,
   emoji_rise_ratio: 0.3,
 };
 
@@ -85,7 +85,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     messageHandler(
       {
         type: "SET_REMOTE_CONFIG",
-        settings: { overlay_size_percent: percent, fireworks_enabled: fireworksEnabled },
+        settings: { reaction_overlay_size_percent: percent, fireworks_enabled: fireworksEnabled },
         tuning,
       },
       {},
@@ -96,7 +96,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
   test("falls back to a fixed viewport corner (tuning margin) when no presentation iframe is present", () => {
     loadContent();
     const overlay = document.getElementById("speechwave-overlay");
-    expect(overlay.style.right).toBe("8px"); // DEFAULT_CONFIG.tuning.overlay_margin_px
+    expect(overlay.style.right).toBe("8px"); // DEFAULT_CONFIG.tuning.reaction_overlay_margin_px
     expect(overlay.style.bottom).toBe("8px");
     expect(overlay.style.left).toBe("");
     expect(overlay.style.top).toBe("");
@@ -126,12 +126,12 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     expect(parseFloat(fireworkSpan.style.fontSize)).toBeGreaterThan(0);
   });
 
-  test("sizes the overlay to overlay_size_percent of the slide's actual dimensions", () => {
+  test("sizes the overlay to reaction_overlay_size_percent of the slide's actual dimensions", () => {
     addPresentIframe({ left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 });
     loadContent();
 
     const overlay = document.getElementById("speechwave-overlay");
-    // DEFAULT_CONFIG.settings.overlay_size_percent = 20
+    // DEFAULT_CONFIG.settings.reaction_overlay_size_percent = 20
     expect(overlay.style.width).toBe("200px"); // 1000 * 0.2
     expect(overlay.style.height).toBe("100px"); // 500 * 0.2
     // left: 1000 - 200 - 8 (margin) = 792; top: 500 - 100 - 8 = 392
@@ -153,11 +153,11 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     expect(overlay.style.top).toBe("0px");
   });
 
-  test("clamps overlay_size_percent up to the tuning minimum if a low value ever arrives", () => {
+  test("clamps reaction_overlay_size_percent up to the tuning minimum if a low value ever arrives", () => {
     addPresentIframe({ left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 });
     const { messageHandler } = loadContent();
 
-    setRemoteConfig(messageHandler, { percent: 2 }); // below FULL_TUNING.min_overlay_size_percent (10)
+    setRemoteConfig(messageHandler, { percent: 2 }); // below FULL_TUNING.min_reaction_overlay_size_percent (10)
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
     const overlay = document.getElementById("speechwave-overlay");
@@ -194,6 +194,91 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
   });
 });
 
+describe("API version 2 config keys", () => {
+  const SLIDE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
+
+  function sendConfig(messageHandler, settings, tuning) {
+    messageHandler({ type: "SET_REMOTE_CONFIG", settings, tuning }, {}, jest.fn());
+    messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
+  }
+
+  test("applies the reaction overlay size and margin from a v2 join reply", () => {
+    addPresentIframe(SLIDE);
+    const { messageHandler } = loadContent();
+
+    sendConfig(
+      messageHandler,
+      { reaction_overlay_size_percent: 30, fireworks_enabled: false },
+      { reaction_overlay_margin_px: 20 }
+    );
+
+    const overlay = document.getElementById("speechwave-overlay");
+    expect(overlay.style.width).toBe("300px");
+    expect(overlay.style.height).toBe("150px");
+    // left: 1000 - 300 - 20 = 680; top: 500 - 150 - 20 = 330
+    expect(overlay.style.left).toBe("680px");
+    expect(overlay.style.top).toBe("330px");
+  });
+
+  test("applies the reaction overlay minimum size from a v2 join reply", () => {
+    addPresentIframe(SLIDE);
+    const { messageHandler } = loadContent();
+
+    sendConfig(
+      messageHandler,
+      { reaction_overlay_size_percent: 15, fireworks_enabled: false },
+      { min_reaction_overlay_size_percent: 25 }
+    );
+
+    expect(document.getElementById("speechwave-overlay").style.width).toBe("250px");
+  });
+
+  test("applies the Fireworks tuning from a v2 join reply", () => {
+    addPresentIframe(SLIDE);
+    const { messageHandler } = loadContent();
+
+    messageHandler(
+      {
+        type: "SET_REMOTE_CONFIG",
+        settings: { reaction_overlay_size_percent: 20, fireworks_enabled: true },
+        tuning: {
+          fireworks_font_size_ratio: 0.3,
+          fireworks_center_x_ratio: 0.25,
+          fireworks_center_y_ratio: 0.75,
+          fireworks_spread_min_ratio: 1,
+          fireworks_spread_range_ratio: 0,
+        },
+      },
+      {},
+      jest.fn()
+    );
+    messageHandler({ type: "TEST_FIREWORKS" }, {}, jest.fn());
+
+    // box: 200 x 100
+    const span = document.getElementById("speechwave-overlay").querySelector("span");
+    expect(span.style.left).toBe("50px"); // 200 * 0.25
+    expect(span.style.top).toBe("75px"); // 100 * 0.75
+    expect(span.style.fontSize).toBe("30px"); // 100 * 0.3
+    // The first burst span flies at angle 0, a distance of
+    // min(200, 100) * (1 + random * 0) = 100px.
+    const [keyframes] = Element.prototype.animate.mock.calls[0];
+    expect(keyframes[1].transform).toBe("translate(100px, 0px) scale(0.3)");
+  });
+
+  test("applies the default Fireworks tuning before connecting", () => {
+    addPresentIframe(SLIDE);
+    const { messageHandler } = loadContent();
+
+    messageHandler({ type: "TEST_FIREWORKS" }, {}, jest.fn());
+
+    // Default overlay: 20% of the slide, so a 200 x 100 box.
+    const span = document.getElementById("speechwave-overlay").querySelector("span");
+    expect(span.style.left).toBe("100px"); // 200 * 0.5
+    expect(span.style.top).toBe("50px"); // 100 * 0.5
+    expect(span.style.fontSize).toBe("12px"); // 100 * 0.12
+  });
+});
+
 describe("overlay sizing: edit-view canvas anchoring", () => {
   function addCanvasContainer(rect) {
     const el = document.createElement("div");
@@ -208,7 +293,7 @@ describe("overlay sizing: edit-view canvas anchoring", () => {
     loadContent();
 
     const overlay = document.getElementById("speechwave-overlay");
-    // DEFAULT_CONFIG.settings.overlay_size_percent = 20
+    // DEFAULT_CONFIG.settings.reaction_overlay_size_percent = 20
     expect(overlay.style.width).toBe("160px"); // 800 * 0.2
     expect(overlay.style.height).toBe("90px"); // 450 * 0.2
     // left: 800 - 160 - 8 (margin) = 632; top: 450 - 90 - 8 = 352
@@ -258,8 +343,8 @@ describe("remote config", () => {
     messageHandler(
       {
         type: "SET_REMOTE_CONFIG",
-        settings: { overlay_size_percent: 20, fireworks_enabled: false },
-        tuning: { min_overlay_size_percent: 10 },
+        settings: { reaction_overlay_size_percent: 20, fireworks_enabled: false },
+        tuning: { min_reaction_overlay_size_percent: 10 },
       },
       {},
       jest.fn()
@@ -278,8 +363,8 @@ describe("remote config", () => {
     messageHandler(
       {
         type: "SET_REMOTE_CONFIG",
-        settings: { overlay_size_percent: 20, fireworks_enabled: true },
-        tuning: { min_overlay_size_percent: 10 },
+        settings: { reaction_overlay_size_percent: 20, fireworks_enabled: true },
+        tuning: { min_reaction_overlay_size_percent: 10 },
       },
       {},
       jest.fn()
@@ -308,8 +393,8 @@ describe("remote config", () => {
     messageHandler(
       {
         type: "SET_REMOTE_CONFIG",
-        settings: { overlay_size_percent: 50 }, // omits fireworks_enabled entirely
-        tuning: { min_overlay_size_percent: 10 }, // omits overlay_margin_px and everything else
+        settings: { reaction_overlay_size_percent: 50 }, // omits fireworks_enabled entirely
+        tuning: { min_reaction_overlay_size_percent: 10 }, // omits reaction_overlay_margin_px and everything else
       },
       {},
       jest.fn()
@@ -322,8 +407,8 @@ describe("remote config", () => {
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
     const overlay = document.getElementById("speechwave-overlay");
-    // overlay_margin_px was omitted from the tuning payload; a correct merge
-    // backfills DEFAULT_CONFIG.tuning.overlay_margin_px (8) instead of
+    // reaction_overlay_margin_px was omitted from the tuning payload; a correct merge
+    // backfills DEFAULT_CONFIG.tuning.reaction_overlay_margin_px (8) instead of
     // producing "undefinedpx" (or NaN) from the missing key.
     expect(overlay.style.right).toBe("8px");
     expect(overlay.style.bottom).toBe("8px");

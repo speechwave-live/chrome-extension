@@ -12,7 +12,9 @@ let mockSocket = null;
 let mockChannel = null;
 
 class MockChannel {
-  constructor() {
+  constructor(topic = null, params = null) {
+    this.topic = topic;
+    this.params = params;
     this.onHandlers = {};
     this.joinReceiveHandlers = {};
     this._pushReceiveHandlers = {};
@@ -70,8 +72,8 @@ class MockSocket {
   isConnected() {
     return this._connected;
   }
-  channel(_topic, _params) {
-    return new MockChannel();
+  channel(topic, params) {
+    return new MockChannel(topic, params);
   }
 }
 
@@ -196,6 +198,15 @@ describe("SET_SLUG", () => {
     messageHandler({ type: "SET_SLUG", slug: "cool-talk", apiKey: "key" }, {}, jest.fn());
 
     expect(mockChannel).not.toBeNull();
+    expect(mockChannel.topic).toBe("reactions:cool-talk");
+  });
+
+  test("declares API version 2 next to the API key in the join params", () => {
+    const { messageHandler } = loadBackground();
+
+    messageHandler({ type: "SET_SLUG", slug: "cool-talk", apiKey: "key" }, {}, jest.fn());
+
+    expect(mockChannel.params).toEqual({ api_key: "key", api_version: 2 });
   });
 });
 
@@ -304,8 +315,8 @@ describe("remote config from channel join", () => {
     messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
-      settings: { overlay_size_percent: 35, fireworks_enabled: false },
-      tuning: { min_overlay_size_percent: 10 },
+      settings: { reaction_overlay_size_percent: 35, fireworks_enabled: false },
+      tuning: { min_reaction_overlay_size_percent: 10 },
     };
     mockChannel.joinReceiveHandlers["ok"](payload);
 
@@ -348,8 +359,8 @@ describe("remote config from channel join", () => {
 
     messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
     mockChannel.joinReceiveHandlers["ok"]({
-      settings: { overlay_size_percent: 35, fireworks_enabled: false },
-      tuning: { min_overlay_size_percent: 10 },
+      settings: { reaction_overlay_size_percent: 35, fireworks_enabled: false },
+      tuning: { min_reaction_overlay_size_percent: 10 },
     });
 
     expect(chrome.tabs.query).toHaveBeenCalledWith(
@@ -367,8 +378,8 @@ describe("GET_REMOTE_CONFIG", () => {
     messageHandler({ type: "GET_REMOTE_CONFIG" }, {}, sendResponse);
 
     expect(sendResponse).toHaveBeenCalledWith({
-      settings: { overlay_size_percent: 20, fireworks_enabled: true },
-      tuning: expect.objectContaining({ min_overlay_size_percent: 10 }),
+      settings: { reaction_overlay_size_percent: 20, fireworks_enabled: true },
+      tuning: expect.objectContaining({ min_reaction_overlay_size_percent: 10 }),
     });
   });
 
@@ -378,8 +389,8 @@ describe("GET_REMOTE_CONFIG", () => {
     messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
-      settings: { overlay_size_percent: 60, fireworks_enabled: false },
-      tuning: { min_overlay_size_percent: 10 },
+      settings: { reaction_overlay_size_percent: 60, fireworks_enabled: false },
+      tuning: { min_reaction_overlay_size_percent: 10 },
     };
     mockChannel.joinReceiveHandlers["ok"](payload);
 
@@ -395,8 +406,8 @@ describe("GET_REMOTE_CONFIG", () => {
     messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
-      settings: { overlay_size_percent: 45, fireworks_enabled: true },
-      tuning: { min_overlay_size_percent: 10 },
+      settings: { reaction_overlay_size_percent: 45, fireworks_enabled: true },
+      tuning: { min_reaction_overlay_size_percent: 10 },
     };
     mockChannel.joinReceiveHandlers["ok"](payload);
 
@@ -407,8 +418,8 @@ describe("GET_REMOTE_CONFIG", () => {
   });
 
   test("hydrates last-known config from storage on startup, before any join", () => {
-    const storedSettings = { overlay_size_percent: 55, fireworks_enabled: false };
-    const storedTuning = { min_overlay_size_percent: 10 };
+    const storedSettings = { reaction_overlay_size_percent: 55, fireworks_enabled: false };
+    const storedTuning = { min_reaction_overlay_size_percent: 10 };
 
     const { messageHandler } = loadBackground({
       lastKnownSettings: storedSettings,

@@ -7,6 +7,11 @@ const { Socket } = Phoenix;
 const DEV_MODE = false; // set to true locally for testing
 const HOST = DEV_MODE ? "ws://localhost:4000" : "wss://speechwave.live";
 
+// The channel protocol version this extension speaks, sent in the join
+// params. Version 2 uses the canonical refusal reasons and config keys
+// (see speechwave's docs/specs/2026-12-06-api-versioning-design.md).
+const API_VERSION = 2;
+
 // setTimeout caps its delay at 2^31-1 ms. Infinity/null coerce to 0 (immediate).
 const MAX_TIMEOUT_MS = 2147483647;
 
@@ -111,7 +116,7 @@ function connect(slug, apiKey, onResult) {
   s.connect();
   debug('connect()', slug);
 
-  const c = s.channel(`reactions:${slug}`, { api_key: apiKey });
+  const c = s.channel(`reactions:${slug}`, { api_key: apiKey, api_version: API_VERSION });
   socket = s;
   channel = c;
 
