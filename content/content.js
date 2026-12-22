@@ -118,8 +118,8 @@ function syncOverlayPosition(overlay) {
 
   if (rect) {
     const percent = Math.max(
-      remoteConfig.settings.overlay_size_percent,
-      tuning.min_overlay_size_percent
+      remoteConfig.settings.reaction_overlay_size_percent,
+      tuning.min_reaction_overlay_size_percent
     );
     const slideWidth = rect.right - rect.left;
     const slideHeight = rect.bottom - rect.top;
@@ -127,8 +127,8 @@ function syncOverlayPosition(overlay) {
     const height = round2(slideHeight * (percent / 100));
     // Clamp margin so the box never overflows the slide's opposite edges —
     // at percent close to 100 there isn't room for the full configured margin.
-    const marginX = Math.min(tuning.overlay_margin_px, slideWidth - width);
-    const marginY = Math.min(tuning.overlay_margin_px, slideHeight - height);
+    const marginX = Math.min(tuning.reaction_overlay_margin_px, slideWidth - width);
+    const marginY = Math.min(tuning.reaction_overlay_margin_px, slideHeight - height);
 
     overlay.style.width = `${width}px`;
     overlay.style.height = `${height}px`;
@@ -145,8 +145,8 @@ function syncOverlayPosition(overlay) {
     // chosen size and never collapses to 0x0 — degrade gracefully rather
     // than going invisible.
     const percent = Math.max(
-      remoteConfig.settings.overlay_size_percent,
-      tuning.min_overlay_size_percent
+      remoteConfig.settings.reaction_overlay_size_percent,
+      tuning.min_reaction_overlay_size_percent
     );
     const width = round2(window.innerWidth * (percent / 100));
     const height = round2(window.innerHeight * (percent / 100));
@@ -155,8 +155,8 @@ function syncOverlayPosition(overlay) {
     overlay.style.height = `${height}px`;
     overlay.style.left = "";
     overlay.style.top = "";
-    overlay.style.right = `${tuning.overlay_margin_px}px`;
-    overlay.style.bottom = `${tuning.overlay_margin_px}px`;
+    overlay.style.right = `${tuning.reaction_overlay_margin_px}px`;
+    overlay.style.bottom = `${tuning.reaction_overlay_margin_px}px`;
     overlay.style.zIndex = 999999;
   }
 }
@@ -256,8 +256,8 @@ function spawnFireworks(emoji) {
   const boxWidth = parseFloat(overlay.style.width) || 0;
   const boxHeight = parseFloat(overlay.style.height) || 0;
   const tuning = remoteConfig.tuning;
-  const cx = round2(boxWidth * tuning.firework_center_x_ratio);
-  const cy = round2(boxHeight * tuning.firework_center_y_ratio);
+  const cx = round2(boxWidth * tuning.fireworks_center_x_ratio);
+  const cy = round2(boxHeight * tuning.fireworks_center_y_ratio);
   const spreadBase = Math.min(boxWidth, boxHeight);
   let remaining = FIREWORKS_BURST_COUNT;
   const safetyTimer = setTimeout(() => { fireworksActive = false; }, 2000);
@@ -265,7 +265,7 @@ function spawnFireworks(emoji) {
   for (let i = 0; i < FIREWORKS_BURST_COUNT; i++) {
     const angle = (i / FIREWORKS_BURST_COUNT) * 2 * Math.PI;
     const dist =
-      spreadBase * (tuning.firework_spread_min_ratio + Math.random() * tuning.firework_spread_range_ratio);
+      spreadBase * (tuning.fireworks_spread_min_ratio + Math.random() * tuning.fireworks_spread_range_ratio);
     const tx = Math.round(Math.cos(angle) * dist);
     const ty = Math.round(Math.sin(angle) * dist);
     const delay = Math.random() * 300;
@@ -276,7 +276,7 @@ function spawnFireworks(emoji) {
       "position: absolute",
       `left: ${cx}px`,
       `top: ${cy}px`,
-      `font-size: ${round2(boxHeight * tuning.firework_font_size_ratio)}px`,
+      `font-size: ${round2(boxHeight * tuning.fireworks_font_size_ratio)}px`,
       "pointer-events: none",
     ].join(";");
     overlay.appendChild(el);

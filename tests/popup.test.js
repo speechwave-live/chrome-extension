@@ -219,6 +219,64 @@ describe("session management", () => {
   });
 });
 
+describe("refusal reasons (API version 2)", () => {
+  const CONNECTION_LIMIT_MESSAGE =
+    "Too many Speechwave connections on this account. Close one and try again.";
+  const UPDATE_MESSAGE =
+    "This version of the extension is out of date. Update it in the Chrome Web Store.";
+
+  function clickConnectAndReply(reply) {
+    loadPopup({ apiKey: "stored-key" });
+    document.getElementById("slug-input").value = "my-talk";
+    chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
+      if (msg.type === "SET_SLUG" && callback) callback(reply);
+    });
+    document.getElementById("connect-btn").click();
+  }
+
+  test("a connect reply of connection_limit_reached shows the connection limit message", () => {
+    clickConnectAndReply({ connected: false, error: "connection_limit_reached" });
+
+    expect(document.getElementById("error-msg").textContent).toBe(CONNECTION_LIMIT_MESSAGE);
+  });
+
+  test("CONNECT_ERROR connection_limit_reached shows the connection limit message", () => {
+    const { messageHandler } = loadPopup({ apiKey: "key" });
+
+    messageHandler({ type: "CONNECT_ERROR", reason: "connection_limit_reached" });
+
+    expect(document.getElementById("error-msg").textContent).toBe(CONNECTION_LIMIT_MESSAGE);
+  });
+
+  test("a connect reply of unsupported_api_version tells the user to update the extension", () => {
+    clickConnectAndReply({ connected: false, error: "unsupported_api_version" });
+
+    expect(document.getElementById("error-msg").textContent).toBe(UPDATE_MESSAGE);
+  });
+
+  test("CONNECT_ERROR unsupported_api_version tells the user to update the extension", () => {
+    const { messageHandler } = loadPopup({ apiKey: "key" });
+
+    messageHandler({ type: "CONNECT_ERROR", reason: "unsupported_api_version" });
+
+    expect(document.getElementById("error-msg").textContent).toBe(UPDATE_MESSAGE);
+  });
+
+  test("a START_SESSION error of monthly_session_limit_reached shows the monthly limit message", () => {
+    loadPopup({ apiKey: "key" });
+    chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
+      if (msg.type === "START_SESSION" && callback)
+        callback({ error: "monthly_session_limit_reached" });
+    });
+
+    document.getElementById("session-btn").click();
+
+    expect(document.getElementById("error-msg").textContent).toBe(
+      "Monthly session limit reached"
+    );
+  });
+});
+
 describe("incoming messages", () => {
   test("CONNECT_ERROR shows error message and sets disconnected status", () => {
     const { messageHandler } = loadPopup({ apiKey: "key" });
