@@ -223,6 +223,72 @@ describe("session management", () => {
   });
 });
 
+describe("reopening the popup during a session", () => {
+  let stored;
+
+  // Opens a fresh popup over `stored`, which outlives it the way
+  // chrome.storage.local does. Like Chrome, get returns only the keys asked for
+  // (but it does not fill in defaults).
+  function openPopup() {
+    chrome.storage.sync.get.mockImplementation((_keys, callback) => callback({ apiKey: "test-key" }));
+    chrome.storage.local.get.mockImplementation((keys, callback) => {
+      const names = Array.isArray(keys) ? keys : Object.keys(keys);
+      callback(Object.fromEntries(names.filter((k) => k in stored).map((k) => [k, stored[k]])));
+    });
+    chrome.storage.local.set.mockImplementation((items) => Object.assign(stored, items));
+    chrome.storage.local.remove.mockImplementation((keys) => {
+      [].concat(keys).forEach((k) => delete stored[k]);
+    });
+    const replies = {
+      GET_STATUS: { connected: true, slide: 0 },
+      CHECK_SLIDES_TABS: { reloadNeeded: false },
+      START_SESSION: { session_id: 3, label: "Session 3" },
+      STOP_SESSION: { stopped: true },
+      DISCONNECT: {},
+    };
+    chrome.runtime.sendMessage.mockImplementation((msg, callback) => callback?.(replies[msg.type]));
+
+    document.body.innerHTML = POPUP_HTML;
+    // eslint-disable-next-line no-eval
+    eval(popupSourceWithDevMode(false));
+  }
+
+  const click = (id) => document.getElementById(id).click();
+  const sessionStatus = () => document.getElementById("session-status").textContent;
+
+  beforeEach(() => {
+    stored = {};
+  });
+
+  test("still shows the session's label", () => {
+    openPopup();
+    click("session-btn");
+    expect(sessionStatus()).toBe("Session 3");
+
+    openPopup();
+    expect(sessionStatus()).toBe("Session 3");
+  });
+
+  test("falls back to 'Session active' when no label was saved", () => {
+    stored = { sessionId: 3 };
+    openPopup();
+    expect(sessionStatus()).toBe("Session active");
+  });
+
+  test.each([
+    ["stopping the session", "session-btn"],
+    ["disconnecting", "connect-btn"],
+  ])("%s forgets the saved session", (_action, buttonId) => {
+    stored = { sessionId: 3, sessionLabel: "Session 3" };
+    openPopup();
+    click(buttonId);
+    expect(stored).toEqual({});
+
+    openPopup();
+    expect(sessionStatus()).toBe("No active session");
+  });
+});
+
 describe("refusal reasons (API version 2)", () => {
   const CONNECTION_LIMIT_MESSAGE =
     "Too many Speechwave connections on this account. Close one and try again.";
