@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   open when the extension was installed or updated. The popup now asks you to
   reload the tab when you connect, start a session, or open the popup while
   already connected.
+- The popup said your API key was regenerated whenever Speechwave ended the
+  connection, even when the account had been deleted. The message is now
+  accurate in both cases.
 
 ## [1.0.1] - 2026-08-22
 

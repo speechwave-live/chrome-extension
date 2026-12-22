@@ -29,7 +29,9 @@ const CONNECT_ERROR_MESSAGES = {
   unauthorized: "Invalid API key or you don't own this talk",
   connection_limit_reached: "Too many Speechwave connections on this account. Close one and try again.",
   unsupported_api_version: "This version of the extension is out of date. Update it in the Chrome Web Store.",
-  key_updated: "Your API key was regenerated. Please update it in the extension.",
+  // The background's own reason for any channel close the server starts. That
+  // is a regenerated API key or a deleted account, and it can't tell which.
+  key_updated: "Speechwave ended this connection. If you regenerated your API key, paste the new one.",
 };
 
 let currentSessionId = null;
