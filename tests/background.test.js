@@ -643,3 +643,66 @@ describe("auto-reconnect on startup", () => {
     expect(mockSocket).toBe(firstSocket);
   });
 });
+
+// ---------------------------------------------------------------------------
+// CHECK_SLIDES_TABS
+// ---------------------------------------------------------------------------
+
+describe("CHECK_SLIDES_TABS", () => {
+  // `answers` maps tab id to how the tab reacts to a ping: true answers,
+  // false has no content script, and null never calls back (a frozen tab).
+  function checkTabs(tabs, answers = {}) {
+    const { messageHandler } = loadBackground();
+    chrome.tabs.query.mockImplementation((_query, callback) => callback(tabs));
+    chrome.tabs.sendMessage.mockImplementation((id, _msg, callback) => {
+      if (answers[id] === null) return;
+      if (answers[id]) {
+        callback({ ok: true });
+      } else {
+        chrome.runtime.lastError = { message: "Receiving end does not exist." };
+        callback();
+        chrome.runtime.lastError = null;
+      }
+    });
+    const sendResponse = jest.fn();
+    messageHandler({ type: "CHECK_SLIDES_TABS" }, {}, sendResponse);
+    return sendResponse;
+  }
+
+  const loaded = (id) => ({ id, status: "complete", discarded: false });
+
+  test("asks for a reload when an open Slides tab does not answer", () => {
+    const sendResponse = checkTabs([loaded(1)], { 1: false });
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: true });
+  });
+
+  test("does not ask for a reload when every Slides tab answers", () => {
+    const sendResponse = checkTabs([loaded(1), loaded(2)], { 1: true, 2: true });
+    expect(sendResponse).toHaveBeenCalledTimes(1);
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: false });
+  });
+
+  test("asks for a reload once when only some of the Slides tabs answer", () => {
+    const sendResponse = checkTabs([loaded(1), loaded(2), loaded(3)], { 1: true, 2: false, 3: false });
+    expect(sendResponse).toHaveBeenCalledTimes(1);
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: true });
+  });
+
+  test("does not ask for a reload when no Slides tab is open", () => {
+    const sendResponse = checkTabs([]);
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: false });
+  });
+
+  test("ignores tabs that will get the content script when they finish loading", () => {
+    const sendResponse = checkTabs([
+      { id: 1, status: "loading", discarded: false },
+      { id: 2, status: "unloaded", discarded: true },
+    ]);
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: false });
+  });
+
+  test("a tab that never replies does not hide one that needs a reload", () => {
+    const sendResponse = checkTabs([loaded(1), loaded(2)], { 1: null, 2: false });
+    expect(sendResponse).toHaveBeenCalledWith({ reloadNeeded: true });
+  });
+});

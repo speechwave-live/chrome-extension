@@ -325,6 +325,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     spawnEmoji(msg.emoji);
   } else if (msg.type === "SET_REMOTE_CONFIG") {
     applyRemoteConfig({ settings: msg.settings, tuning: msg.tuning });
+  } else if (msg.type === "PING") {
+    // Lets the background tell this tab apart from one that needs a reload
+    sendResponse({ ok: true });
   } else if (msg.type === "TEST_FIREWORKS") {
     if (!fireworksActive) {
       const testEmojis = ["❤️", "😂", "👏", "🤯", "🙋🏻", "🎉", "💩", "😮", "🎯"];

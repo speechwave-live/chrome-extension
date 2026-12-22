@@ -15,6 +15,7 @@ const POPUP_HTML = `
     <button id="connect-btn">Connect</button>
     <div id="error-msg" style="display:none"></div>
     <div id="session-section" style="display:none">
+      <div id="reload-notice" style="display:none">Reload your Google Slides tab so reactions can appear.</div>
       <div id="slide-indicator">Slide —</div>
       <div id="session-status">No active session</div>
       <button id="session-btn">Start Session</button>
@@ -360,5 +361,74 @@ describe("change API key link", () => {
       "block"
     );
     expect(document.getElementById("main-section").style.display).toBe("none");
+  });
+});
+
+describe("reload notice for Slides tabs without a content script", () => {
+  const RELOAD_MESSAGE = "Reload your Google Slides tab so reactions can appear.";
+  const notice = () => document.getElementById("reload-notice");
+
+  // Returns a function that changes what the background says about the tabs.
+  function openPopup({ reloadNeeded, connectReply = { connected: true }, startReply = { session_id: 1, label: "Session 1" } }) {
+    loadPopup({ apiKey: "stored-key" });
+    document.getElementById("slug-input").value = "my-talk";
+    const replies = {
+      SET_SLUG: connectReply,
+      START_SESSION: startReply,
+      DISCONNECT: { connected: false },
+      CHECK_SLIDES_TABS: { reloadNeeded },
+    };
+    chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
+      if (callback) callback(replies[msg.type]);
+    });
+    return (value) => { replies.CHECK_SLIDES_TABS = { reloadNeeded: value }; };
+  }
+
+  const clickConnect = () => document.getElementById("connect-btn").click();
+  const clickSession = () => document.getElementById("session-btn").click();
+
+  test("shows after connecting when a tab needs a reload", () => {
+    openPopup({ reloadNeeded: true });
+    clickConnect();
+    expect(notice().textContent).toBe(RELOAD_MESSAGE);
+    expect(notice().style.display).toBe("block");
+    expect(document.getElementById("status-text").textContent).toBe("Connected");
+  });
+
+  test("stays hidden after connecting when every tab is live", () => {
+    openPopup({ reloadNeeded: false });
+    clickConnect();
+    expect(notice().style.display).toBe("none");
+  });
+
+  test("shows after starting a session when a tab needs a reload", () => {
+    const setReloadNeeded = openPopup({ reloadNeeded: false });
+    clickConnect();
+    setReloadNeeded(true);
+    clickSession();
+    expect(notice().style.display).toBe("block");
+    expect(document.getElementById("session-status").textContent).toBe("Session 1");
+  });
+
+  test("goes away on session start once the tab has been reloaded", () => {
+    const setReloadNeeded = openPopup({ reloadNeeded: true });
+    clickConnect();
+    setReloadNeeded(false);
+    clickSession();
+    expect(notice().style.display).toBe("none");
+  });
+
+  test("goes away on disconnect", () => {
+    openPopup({ reloadNeeded: true });
+    clickConnect();
+    clickConnect();
+    expect(notice().style.display).toBe("none");
+  });
+
+  test("stays hidden when connecting fails", () => {
+    openPopup({ reloadNeeded: true, connectReply: { connected: false, error: "not_found" } });
+    clickConnect();
+    expect(notice().style.display).toBe("none");
+    expect(document.getElementById("error-msg").textContent).toBe("Talk not found");
   });
 });

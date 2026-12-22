@@ -18,6 +18,8 @@
     #session-status { font-size: 12px; color: #aaa; margin-bottom: 8px; min-height: 16px; }
     #session-btn { background: #34a853; }
     #session-btn.stop { background: #ea4335; }
+    #reload-notice { font-size: 12px; line-height: 1.4; color: #5f4300; background: #fef7e0;
+                     border: 1px solid #f9ab00; border-radius: 4px; padding: 8px; margin-bottom: 8px; }
     .setup-msg { font-size: 12px; color: #5f6368; margin-bottom: 12px; line-height: 1.5; }
     .setup-msg a { color: #4285f4; }
     .api-key-input { font-family: monospace; }
@@ -49,6 +51,7 @@
     <div id="error-msg" style="display:none; color:#ea4335; font-size:11px; margin-top:6px;"></div>
 
     <div id="session-section">
+      <div id="reload-notice" role="status" style="display:none">Reload your Google Slides tab so reactions can appear.</div>
       <div id="slide-indicator" style="font-size: 12px; color: #5f6368; margin-bottom: 8px;">Slide —</div>
       <div id="session-status">No active session</div>
       <button id="session-btn">Start Session</button>

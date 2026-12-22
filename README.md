@@ -105,7 +105,7 @@ The content script polls the adapter every 500ms via `setInterval`. When the sli
 
 ### Troubleshooting
 
-**No emojis appearing on Google Slides.** After installing, updating, or reloading the extension, refresh any Google Slides tabs that were already open. Chrome doesn't reinject content scripts into existing tabs.
+**No emojis appearing on Google Slides.** After installing, updating, or reloading the extension, refresh any Google Slides tabs that were already open. Chrome doesn't reinject content scripts into existing tabs. The popup shows a reload message when you connect or start a session with one of these tabs open.
 
 **Duplicate emojis in the overlay.** If each reaction shows up more than once, a stale content script from a previous extension version is likely still running. Reload the Google Slides tab to get a fresh content script.
 

@@ -15,6 +15,7 @@ const sessionStatus = document.getElementById("session-status");
 const sessionBtn = document.getElementById("session-btn");
 const slideIndicator = document.getElementById("slide-indicator");
 const testFireworksBtn = document.getElementById("test-fireworks-btn");
+const reloadNotice = document.getElementById("reload-notice");
 const errorMsg = document.getElementById("error-msg");
 const cancelSetup = document.getElementById("cancel-setup");
 const debugToggle = document.getElementById("debug-toggle");
@@ -45,6 +46,20 @@ function setError(msg) {
   }
 }
 
+function setReloadNotice(visible) {
+  reloadNotice.style.display = visible ? "block" : "none";
+}
+
+// A Slides tab that was open before the extension was installed or updated
+// has no content script, so reactions silently never show up in it. The
+// background pings the open tabs; ask for a reload if one doesn't answer.
+function checkSlidesTabs() {
+  chrome.runtime.sendMessage({ type: "CHECK_SLIDES_TABS" }, (response) => {
+    if (chrome.runtime.lastError) return;
+    setReloadNotice(connected && Boolean(response?.reloadNeeded));
+  });
+}
+
 function showSetup() {
   setupSection.style.display = "block";
   mainSection.style.display = "none";
@@ -61,6 +76,7 @@ function setStatus(isConnected) {
   statusText.textContent = isConnected ? "Connected" : "Disconnected";
   connectBtn.textContent = isConnected ? "Disconnect" : "Connect";
   sessionSection.style.display = isConnected ? "block" : "none";
+  if (!isConnected) setReloadNotice(false);
 }
 
 function setSessionUI(active, label) {
@@ -145,6 +161,7 @@ connectBtn.addEventListener("click", () => {
       if (response?.error) {
         setError(CONNECT_ERROR_MESSAGES[response.error] || "Connection failed");
       }
+      if (response?.connected) checkSlidesTabs();
     });
   }
 });
@@ -166,6 +183,7 @@ sessionBtn.addEventListener("click", () => {
         currentSessionId = response.session_id;
         chrome.storage.local.set({ sessionId: response.session_id });
         setSessionUI(true, response.label);
+        checkSlidesTabs();
       } else if (response?.error) {
         const messages = {
           monthly_session_limit_reached: "Monthly session limit reached",
