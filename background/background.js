@@ -37,15 +37,60 @@ function debug(...args) {
 }
 
 /**
+ * Find all open Google Slides presentation tabs, using the same URL patterns
+ * the manifest injects the content script into.
+ */
+function querySlidesTabs(callback) {
+  const { matches } = chrome.runtime.getManifest().content_scripts[0];
+  chrome.tabs.query({ url: matches }, callback);
+}
+
+/**
  * Send a message to all open Google Slides presentation tabs.
  * Errors per-tab (e.g. no listener) are suppressed.
  */
 function broadcastToSlidesTabs(msg) {
-  const { matches } = chrome.runtime.getManifest().content_scripts[0];
-  chrome.tabs.query({ url: matches }, (tabs) => {
+  querySlidesTabs((tabs) => {
     for (const tab of tabs) {
       chrome.tabs.sendMessage(tab.id, msg, () => {
         void chrome.runtime.lastError; // suppress "no listener" errors
+      });
+    }
+  });
+}
+
+/**
+ * Ping the open Slides tabs and call onResult(true) if any of them has no
+ * live content script. Chrome only injects content scripts into pages loaded
+ * after the extension is installed or updated, so a tab that was already open
+ * can't show reactions until it is reloaded.
+ *
+ * Tabs that are still loading or discarded are skipped: they get the content
+ * script when they load. onResult(true) fires on the first failed ping, so a
+ * frozen tab that never replies can't hold back the answer for the others.
+ */
+function checkSlidesTabs(onResult) {
+  querySlidesTabs((tabs) => {
+    const loadedTabs = tabs.filter((tab) => tab.status === 'complete' && !tab.discarded);
+    let pending = loadedTabs.length;
+    let reloadNeeded = false;
+
+    if (pending === 0) {
+      onResult(false);
+      return;
+    }
+
+    for (const tab of loadedTabs) {
+      chrome.tabs.sendMessage(tab.id, { type: 'PING' }, () => {
+        const failed = Boolean(chrome.runtime.lastError);
+        pending -= 1;
+        if (reloadNeeded) return; // already reported
+        if (failed) {
+          reloadNeeded = true;
+          onResult(true);
+        } else if (pending === 0) {
+          onResult(false);
+        }
       });
     }
   });
@@ -229,6 +274,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       tuning: lastKnownTuning || DEFAULT_REMOTE_CONFIG.tuning,
     });
     // synchronous — no `return true` needed
+
+  } else if (msg.type === 'CHECK_SLIDES_TABS') {
+    checkSlidesTabs((reloadNeeded) => sendResponse({ reloadNeeded }));
+    return true; // keep the message channel open for the async reply
 
   } else if (msg.type === 'TEST_FIREWORKS') {
     broadcastToSlidesTabs({ type: 'TEST_FIREWORKS' });

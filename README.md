@@ -28,9 +28,9 @@ Popup UI                Service Worker              Content Script
 
 Message flow:
 
-- Popup to service worker: `SET_SLUG`, `GET_STATUS`, `START_SESSION`, `STOP_SESSION`, `TEST_FIREWORKS`
+- Popup to service worker: `SET_SLUG`, `GET_STATUS`, `START_SESSION`, `STOP_SESSION`, `CHECK_SLIDES_TABS`, `TEST_FIREWORKS`
 - Service worker to popup: `SLIDE_CHANGED`, `CONNECT_ERROR`
-- Service worker to content scripts (Slides tabs only): `RENDER_EMOJI`, `SET_REMOTE_CONFIG`, `TEST_FIREWORKS`
+- Service worker to content scripts (Slides tabs only): `RENDER_EMOJI`, `SET_REMOTE_CONFIG`, `PING`, `TEST_FIREWORKS`
 - Content script to service worker: `SLIDE_CHANGED`, `GET_REMOTE_CONFIG`
 
 ### Fireworks animation
@@ -105,7 +105,7 @@ The content script polls the adapter every 500ms via `setInterval`. When the sli
 
 ### Troubleshooting
 
-**No emojis appearing on Google Slides.** After installing, updating, or reloading the extension, refresh any Google Slides tabs that were already open. Chrome doesn't reinject content scripts into existing tabs.
+**No emojis appearing on Google Slides.** After installing, updating, or reloading the extension, refresh any Google Slides tabs that were already open. Chrome doesn't reinject content scripts into existing tabs. The popup shows a reload message when you connect, start a session, or open it while connected with one of these tabs open.
 
 **Duplicate emojis in the overlay.** If each reaction shows up more than once, a stale content script from a previous extension version is likely still running. Reload the Google Slides tab to get a fresh content script.
 

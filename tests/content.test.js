@@ -569,3 +569,14 @@ describe("slide observer", () => {
     expect(messageHandler).toBeDefined();
   });
 });
+
+describe("PING", () => {
+  test("answers so the background knows this tab can show reactions", () => {
+    const { messageHandler } = loadContent();
+    const sendResponse = jest.fn();
+
+    messageHandler({ type: "PING" }, {}, sendResponse);
+
+    expect(sendResponse).toHaveBeenCalledWith({ ok: true });
+  });
+});

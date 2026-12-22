@@ -15,6 +15,7 @@ const sessionStatus = document.getElementById("session-status");
 const sessionBtn = document.getElementById("session-btn");
 const slideIndicator = document.getElementById("slide-indicator");
 const testFireworksBtn = document.getElementById("test-fireworks-btn");
+const reloadNotice = document.getElementById("reload-notice");
 const errorMsg = document.getElementById("error-msg");
 const cancelSetup = document.getElementById("cancel-setup");
 const debugToggle = document.getElementById("debug-toggle");
@@ -45,6 +46,19 @@ function setError(msg) {
   }
 }
 
+function setReloadNotice(visible) {
+  reloadNotice.style.display = visible ? "block" : "none";
+}
+
+// Ask for a reload if an open Slides tab can't show reactions. See
+// checkSlidesTabs in background.js for how that happens.
+function checkSlidesTabs() {
+  chrome.runtime.sendMessage({ type: "CHECK_SLIDES_TABS" }, (response) => {
+    if (chrome.runtime.lastError) return;
+    setReloadNotice(connected && Boolean(response?.reloadNeeded));
+  });
+}
+
 function showSetup() {
   setupSection.style.display = "block";
   mainSection.style.display = "none";
@@ -61,6 +75,7 @@ function setStatus(isConnected) {
   statusText.textContent = isConnected ? "Connected" : "Disconnected";
   connectBtn.textContent = isConnected ? "Disconnect" : "Connect";
   sessionSection.style.display = isConnected ? "block" : "none";
+  if (!isConnected) setReloadNotice(false);
 }
 
 function setSessionUI(active, label) {
@@ -145,6 +160,7 @@ connectBtn.addEventListener("click", () => {
       if (response?.error) {
         setError(CONNECT_ERROR_MESSAGES[response.error] || "Connection failed");
       }
+      if (response?.connected) checkSlidesTabs();
     });
   }
 });
@@ -166,6 +182,7 @@ sessionBtn.addEventListener("click", () => {
         currentSessionId = response.session_id;
         chrome.storage.local.set({ sessionId: response.session_id });
         setSessionUI(true, response.label);
+        checkSlidesTabs();
       } else if (response?.error) {
         const messages = {
           monthly_session_limit_reached: "Monthly session limit reached",
@@ -194,6 +211,7 @@ chrome.storage.sync.get(["apiKey"], ({ apiKey }) => {
     chrome.runtime.sendMessage({ type: "GET_STATUS" }, (response) => {
       setStatus(response?.connected ?? false);
       setSlideIndicator(response?.slide ?? 0);
+      if (response?.connected) checkSlidesTabs();
     });
   } else {
     showSetup();
