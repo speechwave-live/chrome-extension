@@ -587,6 +587,27 @@ describe("stale connection handlers", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Channel closed by the server
+// ---------------------------------------------------------------------------
+
+describe("channel closed by the server", () => {
+  test("disconnects and sends CONNECT_ERROR closed_by_server to the popup", () => {
+    const { messageHandler } = loadBackground();
+    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+
+    mockChannel._closeHandler();
+
+    expect(chrome.runtime.sendMessage.mock.calls.map(([msg]) => msg)).toContainEqual({
+      type: "CONNECT_ERROR",
+      reason: "closed_by_server",
+    });
+    const status = jest.fn();
+    messageHandler({ type: "GET_STATUS" }, {}, status);
+    expect(status).toHaveBeenCalledWith({ connected: false, slide: 0 });
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Auto-reconnect on service worker startup
 // ---------------------------------------------------------------------------
 

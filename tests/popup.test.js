@@ -295,6 +295,18 @@ describe("incoming messages", () => {
     );
   });
 
+  // The server closes the channel the same way for a regenerated API key and
+  // a deleted account, so the text must be true in both cases.
+  test("CONNECT_ERROR closed_by_server says Speechwave ended the connection", () => {
+    const { messageHandler } = loadPopup({ apiKey: "key" });
+
+    messageHandler({ type: "CONNECT_ERROR", reason: "closed_by_server" });
+
+    expect(document.getElementById("error-msg").textContent).toBe(
+      "Speechwave ended this connection. If you regenerated your API key, paste the new one."
+    );
+  });
+
   test("CONNECT_ERROR with unknown reason shows generic message", () => {
     const { messageHandler } = loadPopup({ apiKey: "key" });
 
