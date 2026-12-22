@@ -37,12 +37,20 @@ function debug(...args) {
 }
 
 /**
+ * Find all open Google Slides presentation tabs, using the same URL patterns
+ * the manifest injects the content script into.
+ */
+function querySlidesTabs(callback) {
+  const { matches } = chrome.runtime.getManifest().content_scripts[0];
+  chrome.tabs.query({ url: matches }, callback);
+}
+
+/**
  * Send a message to all open Google Slides presentation tabs.
  * Errors per-tab (e.g. no listener) are suppressed.
  */
 function broadcastToSlidesTabs(msg) {
-  const { matches } = chrome.runtime.getManifest().content_scripts[0];
-  chrome.tabs.query({ url: matches }, (tabs) => {
+  querySlidesTabs((tabs) => {
     for (const tab of tabs) {
       chrome.tabs.sendMessage(tab.id, msg, () => {
         void chrome.runtime.lastError; // suppress "no listener" errors
@@ -62,8 +70,7 @@ function broadcastToSlidesTabs(msg) {
  * frozen tab that never replies can't hold back the answer for the others.
  */
 function checkSlidesTabs(onResult) {
-  const { matches } = chrome.runtime.getManifest().content_scripts[0];
-  chrome.tabs.query({ url: matches }, (tabs) => {
+  querySlidesTabs((tabs) => {
     const loadedTabs = tabs.filter((tab) => tab.status === 'complete' && !tab.discarded);
     let pending = loadedTabs.length;
     let reloadNeeded = false;

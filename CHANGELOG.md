@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Reactions silently never appeared in a Google Slides tab that was already
   open when the extension was installed or updated. The popup now asks you to
-  reload the tab when you connect or start a session.
+  reload the tab when you connect, start a session, or open the popup while
+  already connected.
 
 ## [1.0.1] - 2026-08-22
 

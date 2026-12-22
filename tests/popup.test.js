@@ -45,7 +45,7 @@ function popupSourceWithDevMode(devMode) {
   return POPUP_JS.replace(/^const DEV_MODE = (true|false);/m, `const DEV_MODE = ${devMode};`);
 }
 
-function loadPopup({ apiKey = null, localData = {}, devMode = false } = {}) {
+function loadPopup({ apiKey = null, localData = {}, devMode = false, connected = false, reloadNeeded = false } = {}) {
   chrome.storage.sync.get.mockImplementation((keys, callback) => {
     if (Array.isArray(keys)) {
       callback(apiKey ? { apiKey } : {});
@@ -60,7 +60,10 @@ function loadPopup({ apiKey = null, localData = {}, devMode = false } = {}) {
 
   chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
     if (callback && msg.type === "GET_STATUS") {
-      callback({ connected: false, slide: 0 });
+      callback({ connected, slide: 0 });
+    }
+    if (callback && msg.type === "CHECK_SLIDES_TABS") {
+      callback({ reloadNeeded });
     }
   });
 
@@ -393,6 +396,18 @@ describe("reload notice for Slides tabs without a content script", () => {
     expect(notice().textContent).toBe(RELOAD_MESSAGE);
     expect(notice().style.display).toBe("block");
     expect(document.getElementById("status-text").textContent).toBe("Connected");
+  });
+
+  // After an update the background reconnects on its own, so the popup can
+  // open already connected, with nothing to click.
+  test("shows when the popup opens already connected and a tab needs a reload", () => {
+    loadPopup({ apiKey: "stored-key", connected: true, reloadNeeded: true });
+    expect(notice().style.display).toBe("block");
+  });
+
+  test("stays hidden when the popup opens disconnected", () => {
+    loadPopup({ apiKey: "stored-key", connected: false, reloadNeeded: true });
+    expect(notice().style.display).toBe("none");
   });
 
   test("stays hidden after connecting when every tab is live", () => {

@@ -50,9 +50,8 @@ function setReloadNotice(visible) {
   reloadNotice.style.display = visible ? "block" : "none";
 }
 
-// A Slides tab that was open before the extension was installed or updated
-// has no content script, so reactions silently never show up in it. The
-// background pings the open tabs; ask for a reload if one doesn't answer.
+// Ask for a reload if an open Slides tab can't show reactions. See
+// checkSlidesTabs in background.js for how that happens.
 function checkSlidesTabs() {
   chrome.runtime.sendMessage({ type: "CHECK_SLIDES_TABS" }, (response) => {
     if (chrome.runtime.lastError) return;
@@ -212,6 +211,7 @@ chrome.storage.sync.get(["apiKey"], ({ apiKey }) => {
     chrome.runtime.sendMessage({ type: "GET_STATUS" }, (response) => {
       setStatus(response?.connected ?? false);
       setSlideIndicator(response?.slide ?? 0);
+      if (response?.connected) checkSlidesTabs();
     });
   } else {
     showSetup();

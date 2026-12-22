@@ -48,6 +48,11 @@ test("a Slides tab opened before the extension loaded gets a reload message unti
   await expect(notice).toBeVisible();
   await expect(notice).toHaveText("Reload your Google Slides tab so reactions can appear.");
 
+  // Reopening the popup while still connected asks again.
+  await popup.reload();
+  await expect(popup.locator("#dot")).toHaveClass(/connected/);
+  await expect(notice).toBeVisible();
+
   await slidesTab.reload();
   await expect(slidesTab.locator("#speechwave-overlay")).toBeVisible();
 
