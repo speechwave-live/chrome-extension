@@ -7,7 +7,7 @@ Chrome pulls them straight from `manifest.json`'s `name` and `description`
 fields. Edit those, not this doc, to change what shows up there.
 
 - Title: Speechwave
-- Summary (132 char max): Live emoji reactions on your Google Slides. Your audience reacts in real time while you present, with per-slide analytics after.
+- Summary (132 char max): Live emoji reactions on Google Slides. Your audience reacts in real time while you present, with per-slide session analytics after.
 
 ## Detailed description
 
@@ -15,7 +15,7 @@ fields. Edit those, not this doc, to change what shows up there.
 
 Speechwave lets your audience send emoji reactions while you present. Reactions
 float up on your Google Slides in real time, so you get continuous engagement
-in the room and per-slide analytics afterward to see what landed.
+in the room and per-slide session analytics afterward to see what landed.
 
 **How it works**
 
