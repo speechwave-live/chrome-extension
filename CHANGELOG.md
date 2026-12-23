@@ -25,19 +25,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The emoji overlay now properly anchors to the slide when presenting
+- The reaction overlay now properly anchors to the slide when presenting
   directly from the Google Slides editor (no "Present" click needed).
   Previously it fell back to sizing off the raw browser viewport.
 
 ### Changed
 
-- Overlay size and the fireworks toggle moved from the extension popup to
+- Reaction overlay size and the Fireworks toggle moved from the extension popup to
   the Speechwave account Settings page. Changes take effect the next time
   you connect to a talk, no extension update needed.
 
 ### Fixed
 
-- Overlay position and scale no longer drift from the actual slide bounds
+- Reaction overlay position and scale no longer drift from the actual slide bounds
   in windowed or fullscreen presentation mode.
 - Individual floating reactions could get stuck on screen permanently if
   their fade-out animation was interrupted (e.g. during a fullscreen
@@ -49,9 +49,9 @@ Initial Chrome Web Store release.
 
 ### Added
 
-- Live emoji overlay on Google Slides during presentations.
+- Live reaction overlay on Google Slides during presentations.
 - Per-slide reaction tracking, with session analytics on the Speechwave
   dashboard.
-- Fireworks burst animation when the audience converges on one emoji.
+- Fireworks when the audience converges on one emoji.
 - Auto-reconnect if Chrome suspends the extension's service worker.
-- API key authentication tied to the presenter's Speechwave account.
+- API key authentication tied to the speaker's Speechwave account.

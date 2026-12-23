@@ -309,10 +309,10 @@ going into `content.js`/`adapters/google_slides.js`. See
 resulting implementation scope. A programmatic scroll-and-enumerate
 approach to defeat virtualization was considered and rejected as
 disproportionately complex and intrusive (would visibly hijack the
-presenter's own filmstrip scroll position) for what it would buy.
+speaker's own filmstrip scroll position) for what it would buy.
 
 There's a real argument this is fine on its own terms, not just an
-accepted limitation: if a presenter drops into edit view from present mode
+accepted limitation: if a speaker drops into edit view from present mode
 to field audience questions and jumps between slides doing so, attributing
 those reactions to whichever slide they land on wouldn't accurately
 reflect how the presentation proper went — only the Q&A tail. Leaving

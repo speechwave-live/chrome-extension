@@ -178,7 +178,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     expect(span.style.getPropertyValue("--rise")).toBe("30px");
   });
 
-  test("scales firework center and font size with the box's actual dimensions", () => {
+  test("scales the Fireworks center and font size with the box's actual dimensions", () => {
     addPresentIframe({ left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 });
     const { messageHandler } = loadContent();
 
@@ -337,7 +337,7 @@ describe("remote config", () => {
     expect(call).toBeDefined();
   });
 
-  test("SET_REMOTE_CONFIG with fireworks_enabled: false suppresses firework triggering", () => {
+  test("SET_REMOTE_CONFIG with fireworks_enabled: false suppresses Fireworks", () => {
     const { messageHandler } = loadContent();
 
     messageHandler(
@@ -357,7 +357,7 @@ describe("remote config", () => {
     expect(Element.prototype.animate).not.toHaveBeenCalled();
   });
 
-  test("SET_REMOTE_CONFIG with fireworks_enabled: true allows firework triggering", () => {
+  test("SET_REMOTE_CONFIG with fireworks_enabled: true allows Fireworks", () => {
     const { messageHandler } = loadContent();
 
     messageHandler(
