@@ -3,7 +3,8 @@
  *
  * Reads the current slide number from the a11y element's aria-label attribute.
  * Returns 0 if the element is absent or the value cannot be parsed — this
- * is the "unknown slide" sentinel used by the server (reactions go to slide 0).
+ * is the "unknown slide" sentinel. The server records Reactions sent while the
+ * slide is unknown as General reactions.
  *
  * The element lives inside a same-origin presentation iframe that Google Slides
  * loads when the slideshow is running (fullscreen or windowed). It is NOT present

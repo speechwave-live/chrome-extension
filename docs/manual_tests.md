@@ -41,7 +41,7 @@ This automatically, for the duration of the run only:
 - **`connect.spec.js`** — fresh extension profile → enter API key → save →
   enter a seeded talk's slug → Connect → asserts the popup reflects a real,
   live Phoenix channel join.
-- **`reaction-overlay.spec.js`** — a real attendee tapping an emoji on
+- **`reaction-overlay.spec.js`** — a real Participant sending a Reaction on
   `/t/:slug` → real Phoenix channel broadcast → the fixture page's content
   script renders a `.floating-emoji` span on `#speechwave-overlay`.
 - **`stale-slides-tab.spec.js`** — a Slides tab opened while the extension
