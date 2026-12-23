@@ -12,8 +12,10 @@ const EMOJI_CLEANUP_SAFETY_BUFFER_MS = 500;
 
 // Google renders slide content in an iframe it stacks above regular page
 // content. Regardless of that iframe's own z-index, the maximum value beats
-// it under normal stacking rules (see docs/decisions.md for why fullscreen
-// mode additionally needs the top-layer reparenting below).
+// it under normal stacking rules. Fullscreen mode additionally needs the
+// top-layer reparenting below. See
+// docs/adr/0003-extension-overlay-anchored-to-present-iframe.md in the
+// speechwave-live/speechwave repo for why.
 const OVERLAY_MAX_Z_INDEX = 2147483647;
 
 const DEFAULT_CONFIG = DEFAULT_REMOTE_CONFIG;
