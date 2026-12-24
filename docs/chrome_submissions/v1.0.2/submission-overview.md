@@ -29,7 +29,9 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
 - [ ] Manual test: a Slides tab that was already open asks for a reload
 - [ ] Manual test: connect, disconnect, reconnect, then regenerate the API key
       with the popup open. The popup says Speechwave ended the connection.
-- [ ] Dashboard screenshots checked against the current popup
+- [x] New popup, participant page and session analytics screenshots made. The
+      last two in the Dashboard still showed the old dark design.
+- [ ] Those three screenshots uploaded to the Dashboard in place of the old ones
 - [ ] Detailed description pasted into the Dashboard from
       `web-store-listing.md`
 - [ ] `storage` and `tabs` justifications updated from `submission-fields.md`
@@ -47,4 +49,7 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
 - `submission-fields.md`: permission justifications, single-purpose
   description, and other Developer Dashboard form fields
 - `release-notes.md`: the "what's new" text for this version
+- `screenshot-popup-mockup.png`, `screenshot-participant-page.png` and
+  `screenshot-session-analytics.png`: Dashboard screenshots (1280x800, no
+  alpha), made from local demo data
 - `speechwave-v1.0.2.zip`: the package to upload (gitignored)
