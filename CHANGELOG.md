@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-23
+
+### Added
+
+- The popup now tells you when your version of the extension is too old to
+  connect, and asks you to update it.
+
+### Changed
+
+- When your account has too many Speechwave connections open, the popup now
+  says so and asks you to close one. It used to say "Talk is at capacity".
+
 ### Fixed
 
 - Reactions silently never appeared in a Google Slides tab that was already
