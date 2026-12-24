@@ -31,10 +31,10 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
       with the popup open. The popup says Speechwave ended the connection.
 - [x] New popup, participant page and session analytics screenshots made. The
       last two in the Dashboard still showed the old dark design.
-- [ ] Those three screenshots uploaded to the Dashboard in place of the old ones
-- [ ] Detailed description pasted into the Dashboard from
+- [x] Those three screenshots uploaded to the Dashboard in place of the old ones
+- [x] Detailed description pasted into the Dashboard from
       `web-store-listing.md`
-- [ ] `storage` and `tabs` justifications updated from `submission-fields.md`
+- [x] `storage` and `tabs` justifications updated from `submission-fields.md`
 - [x] Submitted via the Chrome Web Store Developer Dashboard, 2026-12-23.
       Pending review.
 
