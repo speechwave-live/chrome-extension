@@ -23,11 +23,11 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
       (`parse5`, through `jest-environment-jsdom` 29). The fix is a breaking
       Jest upgrade, and none of it ships in the extension.
 - [x] Submission zip built with `bin/create_submission_zip.sh`
-- [ ] Manual test against a real talk, updating from 1.0.1: connect, start a
+- [x] Manual test against a real talk, updating from 1.0.1: connect, start a
       session, custom reaction overlay size, Fireworks, and windowed,
       fullscreen and edit view
-- [ ] Manual test: a Slides tab that was already open asks for a reload
-- [ ] Manual test: connect, disconnect, reconnect, then regenerate the API key
+- [x] Manual test: a Slides tab that was already open asks for a reload
+- [x] Manual test: connect, disconnect, reconnect, then regenerate the API key
       with the popup open. The popup says Speechwave ended the connection.
 - [x] New popup, participant page and session analytics screenshots made. The
       last two in the Dashboard still showed the old dark design.
@@ -35,7 +35,8 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
 - [ ] Detailed description pasted into the Dashboard from
       `web-store-listing.md`
 - [ ] `storage` and `tabs` justifications updated from `submission-fields.md`
-- [ ] Submitted via the Chrome Web Store Developer Dashboard
+- [x] Submitted via the Chrome Web Store Developer Dashboard, 2026-12-23.
+      Pending review.
 
 ## After approval
 

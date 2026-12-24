@@ -17,7 +17,7 @@ fields. Edit those, not this doc, to change what shows up there.
 
 Speechwave lets your audience send emoji reactions while you present. Reactions
 float up on your Google Slides in real time, so you get continuous engagement
-in the room and per-slide session analytics afterward to see what landed.
+in the room and per-slide session analytics afterward to see what worked.
 
 **How it works**
 
