@@ -1,12 +1,12 @@
 const { test, expect } = require("./support/extension-fixtures");
-const { openEditViewCanvasFixturePage } = require("./support/fixture");
+const { openEditViewCanvasFixturePage, reactionOverlay } = require("./support/fixture");
 
 test("overlay anchors to canvas-container's rect in Google Slides edit view, not the full viewport", async ({
   context,
 }) => {
   const fixturePage = await openEditViewCanvasFixturePage(context);
 
-  const overlay = fixturePage.locator("#speechwave-reaction-overlay");
+  const overlay = reactionOverlay(fixturePage);
   const box = await overlay.boundingBox();
 
   // #canvas-container is 800x450 at (100,50) -> getBoundingClientRect()

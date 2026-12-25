@@ -3,6 +3,8 @@ const FIREWORKS_MIN_PERCENT = 0.4;
 const FIREWORKS_COOLDOWN_MS = 8000;
 const FIREWORKS_BURST_COUNT = 16;
 
+const REACTION_OVERLAY_ID = "speechwave-reaction-overlay";
+
 const EMOJI_FLOAT_DURATION_MS = 2500;
 // animationend can fail to fire, e.g. when the overlay is re-parented into
 // document.fullscreenElement mid-animation (same risk spawnFireworks's own
@@ -164,10 +166,10 @@ function syncReactionOverlayPosition(overlay) {
 }
 
 function getOrCreateReactionOverlay() {
-  let overlay = document.getElementById("speechwave-reaction-overlay");
+  let overlay = document.getElementById(REACTION_OVERLAY_ID);
   if (!overlay) {
     overlay = document.createElement("div");
-    overlay.id = "speechwave-reaction-overlay";
+    overlay.id = REACTION_OVERLAY_ID;
     overlay.style.cssText = [
       "position: fixed",
       "pointer-events: none",
@@ -188,7 +190,7 @@ function getOrCreateReactionOverlay() {
 // change this listener, re-run the capture-and-compare procedure in
 // docs/manual_tests.md before merging, and update that assumption's row.
 document.addEventListener("fullscreenchange", () => {
-  const overlay = document.getElementById("speechwave-reaction-overlay");
+  const overlay = document.getElementById(REACTION_OVERLAY_ID);
   if (!overlay) return;
   if (document.fullscreenElement) {
     document.fullscreenElement.appendChild(overlay);

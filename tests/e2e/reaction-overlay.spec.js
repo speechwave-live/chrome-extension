@@ -1,7 +1,7 @@
 const { test, expect } = require("./support/extension-fixtures");
 const { fetchApiKey } = require("./support/speechwave");
 const { connectViaPopup } = require("./support/popup");
-const { openFixturePage } = require("./support/fixture");
+const { openFixturePage, reactionOverlay } = require("./support/fixture");
 const { seedTalkForSuite } = require("./support/seed");
 
 const seeded = seedTalkForSuite();
@@ -22,6 +22,6 @@ test("a real Participant's Reaction reaches the fixture page's overlay via a liv
   await participantPage.locator('[phx-value-emoji="❤️"]').click();
 
   await expect(
-    fixturePage.locator("#speechwave-reaction-overlay .floating-emoji", { hasText: "❤️" })
+    reactionOverlay(fixturePage).locator(".floating-emoji", { hasText: "❤️" })
   ).toBeVisible();
 });

@@ -22,6 +22,10 @@ function loadContent() {
   return { messageHandler };
 }
 
+function getReactionOverlay() {
+  return document.getElementById("speechwave-reaction-overlay");
+}
+
 beforeEach(() => {
   document.body.innerHTML = "";
   document.head.innerHTML = "";
@@ -36,24 +40,24 @@ beforeEach(() => {
 describe("overlay", () => {
   test("creates #speechwave-reaction-overlay div on load", () => {
     loadContent();
-    expect(document.getElementById("speechwave-reaction-overlay")).not.toBeNull();
+    expect(getReactionOverlay()).not.toBeNull();
   });
 
   test("overlay is positioned fixed", () => {
     loadContent();
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.position).toBe("fixed");
   });
 
   test("overlay has a very high z-index", () => {
     loadContent();
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(parseInt(overlay.style.zIndex, 10)).toBeGreaterThan(9000);
   });
 
   test("overlay has pointer-events: none so it does not block clicks", () => {
     loadContent();
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.pointerEvents).toBe("none");
   });
 });
@@ -95,7 +99,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
 
   test("falls back to a fixed viewport corner (tuning margin) when no presentation iframe is present", () => {
     loadContent();
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.right).toBe("8px"); // DEFAULT_CONFIG.tuning.reaction_overlay_margin_px
     expect(overlay.style.bottom).toBe("8px");
     expect(overlay.style.left).toBe("");
@@ -104,7 +108,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
 
   test("no-iframe fallback still gives the overlay non-zero dimensions, so reactions stay visible", () => {
     const { messageHandler } = loadContent();
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
 
     // Regression guard: width/height used to be cleared to "" in this branch,
     // which made spawnEmoji/spawnFireworks compute a 0px box (parseFloat("") === 0),
@@ -130,7 +134,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     addPresentIframe({ left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 });
     loadContent();
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     // DEFAULT_CONFIG.settings.reaction_overlay_size_percent = 20
     expect(overlay.style.width).toBe("200px"); // 1000 * 0.2
     expect(overlay.style.height).toBe("100px"); // 500 * 0.2
@@ -146,7 +150,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     setRemoteConfig(messageHandler, { percent: 100 });
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.width).toBe("800px");
     expect(overlay.style.height).toBe("600px");
     expect(overlay.style.left).toBe("0px");
@@ -160,7 +164,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     setRemoteConfig(messageHandler, { percent: 2 }); // below FULL_TUNING.min_reaction_overlay_size_percent (10)
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.width).toBe("100px"); // clamped to 10% of 1000, not 2%
   });
 
@@ -171,7 +175,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     setRemoteConfig(messageHandler, { percent: 20 });
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     // box height: 500 * 0.2 = 100; font-size: 100 * 0.14 = 14
     expect(span.style.fontSize).toBe("14px");
     // rise: 100 * 0.3 = 30
@@ -185,7 +189,7 @@ describe("overlay sizing: percent of the slide's actual dimensions", () => {
     setRemoteConfig(messageHandler, { percent: 20 });
     messageHandler({ type: "TEST_FIREWORKS" }, {}, jest.fn());
 
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     // box: width 200, height 100; center: (200*0.5, 100*0.5) = (100, 50)
     expect(span.style.left).toBe("100px");
     expect(span.style.top).toBe("50px");
@@ -212,7 +216,7 @@ describe("API version 2 config keys", () => {
       { reaction_overlay_margin_px: 20 }
     );
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.style.width).toBe("300px");
     expect(overlay.style.height).toBe("150px");
     // left: 1000 - 300 - 20 = 680; top: 500 - 150 - 20 = 330
@@ -230,7 +234,7 @@ describe("API version 2 config keys", () => {
       { min_reaction_overlay_size_percent: 25 }
     );
 
-    expect(document.getElementById("speechwave-reaction-overlay").style.width).toBe("250px");
+    expect(getReactionOverlay().style.width).toBe("250px");
   });
 
   test("applies the Fireworks tuning from a v2 join reply", () => {
@@ -255,7 +259,7 @@ describe("API version 2 config keys", () => {
     messageHandler({ type: "TEST_FIREWORKS" }, {}, jest.fn());
 
     // box: 200 x 100
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     expect(span.style.left).toBe("50px"); // 200 * 0.25
     expect(span.style.top).toBe("75px"); // 100 * 0.75
     expect(span.style.fontSize).toBe("30px"); // 100 * 0.3
@@ -272,7 +276,7 @@ describe("API version 2 config keys", () => {
     messageHandler({ type: "TEST_FIREWORKS" }, {}, jest.fn());
 
     // Default overlay: 20% of the slide, so a 200 x 100 box.
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     expect(span.style.left).toBe("100px"); // 200 * 0.5
     expect(span.style.top).toBe("50px"); // 100 * 0.5
     expect(span.style.fontSize).toBe("12px"); // 100 * 0.12
@@ -292,7 +296,7 @@ describe("overlay sizing: edit-view canvas anchoring", () => {
     addCanvasContainer({ left: 0, top: 0, right: 800, bottom: 450, width: 800, height: 450 });
     loadContent();
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     // DEFAULT_CONFIG.settings.reaction_overlay_size_percent = 20
     expect(overlay.style.width).toBe("160px"); // 800 * 0.2
     expect(overlay.style.height).toBe("90px"); // 450 * 0.2
@@ -308,7 +312,7 @@ describe("overlay sizing: edit-view canvas anchoring", () => {
     addCanvasContainer({ left: 0, top: 0, right: 800, bottom: 450, width: 800, height: 450 });
     loadContent();
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     // 1000 * 0.2 = 200, from the iframe's rect — not canvas-container's 800 * 0.2 = 160
     expect(overlay.style.width).toBe("200px");
   });
@@ -317,7 +321,7 @@ describe("overlay sizing: edit-view canvas anchoring", () => {
     addCanvasContainer({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 });
     loadContent();
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     // A present-but-hidden/not-yet-laid-out canvas-container is still truthy,
     // so without a width/height guard syncReactionOverlayPosition would take the
     // rect branch and produce a 0px-sized overlay (invisible reactions)
@@ -406,7 +410,7 @@ describe("remote config", () => {
     // remoteConfig.
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     // reaction_overlay_margin_px was omitted from the tuning payload; a correct merge
     // backfills DEFAULT_CONFIG.tuning.reaction_overlay_margin_px (8) instead of
     // producing "undefinedpx" (or NaN) from the missing key.
@@ -430,7 +434,7 @@ describe("RENDER_EMOJI message", () => {
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     expect(span.className).toBe("floating-emoji");
   });
 
@@ -439,7 +443,7 @@ describe("RENDER_EMOJI message", () => {
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "👍" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     const spans = overlay.querySelectorAll("span");
     expect(spans.length).toBeGreaterThan(0);
     expect(spans[0].textContent).toBe("👍");
@@ -450,7 +454,7 @@ describe("RENDER_EMOJI message", () => {
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     const span = overlay.querySelector("span");
     expect(span.style.animation).toContain("speechwaveFloat");
   });
@@ -460,7 +464,7 @@ describe("RENDER_EMOJI message", () => {
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "🙋" }, {}, jest.fn());
 
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     expect(span.style.bottom).toBe("0px");
   });
 
@@ -471,9 +475,7 @@ describe("RENDER_EMOJI message", () => {
     messageHandler({ type: "RENDER_EMOJI", emoji: "❤️" }, {}, jest.fn());
     messageHandler({ type: "RENDER_EMOJI", emoji: "😂" }, {}, jest.fn());
 
-    const spans = document
-      .getElementById("speechwave-reaction-overlay")
-      .querySelectorAll("span");
+    const spans = getReactionOverlay().querySelectorAll("span");
     expect(spans.length).toBe(3);
   });
 
@@ -483,7 +485,7 @@ describe("RENDER_EMOJI message", () => {
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
 
-    const overlay = document.getElementById("speechwave-reaction-overlay");
+    const overlay = getReactionOverlay();
     expect(overlay.querySelectorAll("span").length).toBe(1);
 
     // animationend is never dispatched here, simulating it failing to fire
@@ -503,7 +505,7 @@ describe("RENDER_EMOJI message", () => {
     const { messageHandler } = loadContent();
 
     messageHandler({ type: "RENDER_EMOJI", emoji: "🎉" }, {}, jest.fn());
-    const span = document.getElementById("speechwave-reaction-overlay").querySelector("span");
+    const span = getReactionOverlay().querySelector("span");
     span.dispatchEvent(new Event("animationend"));
 
     // The happy path shouldn't leave the fallback safety timer dangling in

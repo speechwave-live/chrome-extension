@@ -1,17 +1,16 @@
 const { test, expect } = require("./support/extension-fixtures");
-const { openWindowedFixturePage } = require("./support/fixture");
+const { openWindowedFixturePage, reactionOverlay } = require("./support/fixture");
 
 test("overlay stays correctly positioned after Google Slides fullscreen present mode reparents it into the top layer", async ({
   context,
 }) => {
   const fixturePage = await openWindowedFixturePage(context);
 
-  // Measured via page.evaluate() calling getBoundingClientRect() directly,
+  // Measured via evaluate() calling getBoundingClientRect() directly,
   // not Playwright's locator().boundingBox() — the latter returns null for
   // elements reparented into the browser's fullscreen "top layer".
   const measureOverlayBox = () =>
-    fixturePage.evaluate(() => {
-      const el = document.getElementById("speechwave-reaction-overlay");
+    reactionOverlay(fixturePage).evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
@@ -21,10 +20,9 @@ test("overlay stays correctly positioned after Google Slides fullscreen present 
   await fixturePage.locator("#request-fullscreen-btn").click();
   await fixturePage.waitForFunction(() => !!document.fullscreenElement);
 
-  const reparented = await fixturePage.evaluate(() => {
-    const overlay = document.getElementById("speechwave-reaction-overlay");
-    return overlay.parentElement === document.fullscreenElement;
-  });
+  const reparented = await reactionOverlay(fixturePage).evaluate(
+    (el) => el.parentElement === document.fullscreenElement
+  );
   expect(reparented).toBe(true);
 
   const afterBox = await measureOverlayBox();
