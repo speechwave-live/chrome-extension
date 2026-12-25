@@ -32,7 +32,7 @@
        below can fullscreen the *container*, not the bare iframe. An
        <iframe> element never renders light-DOM children appended into it —
        only its own nested browsing context paints — so content.js's
-       fullscreenchange listener, which reparents #speechwave-overlay into
+       fullscreenchange listener, which reparents #speechwave-reaction-overlay into
        whatever document.fullscreenElement currently is, would append the
        overlay into a dead end if that were the iframe. A real presentation
        app that needs to composite its own fullscreen UI (controls, slide

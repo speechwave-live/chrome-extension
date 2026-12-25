@@ -1,5 +1,5 @@
 const { test, expect } = require("./support/extension-fixtures");
-const { openWindowedFixturePage } = require("./support/fixture");
+const { openWindowedFixturePage, reactionOverlay } = require("./support/fixture");
 
 // From DEFAULT_REMOTE_CONFIG (lib/default_remote_config.js) — neither this
 // spec nor its fixture ever connects to a channel, so content.js falls back
@@ -16,7 +16,7 @@ test("overlay anchors to the visible slide inside a letterboxed presentation ifr
     .frameLocator("iframe.punch-present-iframe")
     .locator(".punch-viewer-svgpage-a11yelement")
     .boundingBox();
-  const overlayBox = await fixturePage.locator("#speechwave-overlay").boundingBox();
+  const overlayBox = await reactionOverlay(fixturePage).boundingBox();
 
   // Theory: content.js injects at document_idle (roughly DOMContentLoaded + up to
   // 500ms), which could theoretically race the nested iframe's document load,

@@ -1,5 +1,5 @@
 const { test, expect } = require("./support/extension-fixtures");
-const { openFixturePage } = require("./support/fixture");
+const { openFixturePage, reactionOverlay } = require("./support/fixture");
 
 test("triggering TEST_FIREWORKS from the popup bursts spans onto the fixture page's overlay", async ({
   context,
@@ -16,6 +16,6 @@ test("triggering TEST_FIREWORKS from the popup bursts spans onto the fixture pag
   await popup.locator("#test-fireworks-btn").click();
 
   await expect
-    .poll(() => fixturePage.locator("#speechwave-overlay span:not(.floating-emoji)").count())
+    .poll(() => reactionOverlay(fixturePage).locator("span:not(.floating-emoji)").count())
     .toBeGreaterThan(1);
 });
