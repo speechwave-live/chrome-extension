@@ -191,6 +191,9 @@ npm install
 mise run test
 ```
 
+The tests need Node 20.19 or later, or 22.12 or later on the 22 line. `package.json` overrides
+`parse5` to a patched version that older Node releases can't load.
+
 `mise run test` runs the Jest suite (`npm test`), covering popup UI state, content script overlay/emoji rendering, service worker message routing, and adapter/fireworks logic.
 
 ### End-to-end tests
