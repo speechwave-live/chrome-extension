@@ -186,6 +186,10 @@ To debug the content script, open DevTools on a Google Slides tab (F12) and chec
 
 ### Run tests
 
+The tests need Node 20.19 or later in the 20 series, 22.12 or later in the 22 series, or Node 24 and up. `package.json` overrides `parse5` to a patched version that older Node releases can't load.
+
+It also overrides `glob` and `minimatch`, to clear advisories in packages Jest depends on. When you upgrade Jest, try removing all three overrides and keep only the ones `npm audit` still needs.
+
 ```bash
 npm install
 mise run test
