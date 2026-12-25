@@ -41,7 +41,7 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
 ## After approval
 
 - [x] Tag `v1.0.2`
-- [ ] Update the docs site (speechwave-live/docs#1)
+- [x] Update the docs site (speechwave-live/docs#1)
 - [ ] Keep API version 1 on the server while 1.0.1 installs are still in use
 
 ## Files in this folder
