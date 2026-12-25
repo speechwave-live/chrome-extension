@@ -186,13 +186,12 @@ To debug the content script, open DevTools on a Google Slides tab (F12) and chec
 
 ### Run tests
 
+The tests need Node 20.19 or later in the 20 series, 22.12 or later in the 22 series, or Node 24 and up. `package.json` overrides `parse5` to a patched version that older Node releases can't load. The override can go once `jsdom` depends on a patched `parse5` itself.
+
 ```bash
 npm install
 mise run test
 ```
-
-The tests need Node 20.19 or later, or 22.12 or later on the 22 line. `package.json` overrides
-`parse5` to a patched version that older Node releases can't load.
 
 `mise run test` runs the Jest suite (`npm test`), covering popup UI state, content script overlay/emoji rendering, service worker message routing, and adapter/fireworks logic.
 
