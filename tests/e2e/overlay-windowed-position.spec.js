@@ -16,7 +16,7 @@ test("overlay anchors to the visible slide inside a letterboxed presentation ifr
     .frameLocator("iframe.punch-present-iframe")
     .locator(".punch-viewer-svgpage-a11yelement")
     .boundingBox();
-  const overlayBox = await fixturePage.locator("#speechwave-overlay").boundingBox();
+  const overlayBox = await fixturePage.locator("#speechwave-reaction-overlay").boundingBox();
 
   // Theory: content.js injects at document_idle (roughly DOMContentLoaded + up to
   // 500ms), which could theoretically race the nested iframe's document load,

@@ -133,7 +133,7 @@ resurfaces (e.g. a user reports the overlay rendering off-slide in a
 windowed present mode), this capture and screenshot are the starting
 evidence to compare against.
 
-This flow's fallback path changed as of this branch: `syncOverlayPosition`
+This flow's fallback path changed as of this branch: `syncReactionOverlayPosition`
 now falls through to `getEditCanvasRect()` before the viewport fallback,
 instead of going straight to the viewport fallback. Whether that page
 happens to contain a `#canvas-container` is unconfirmed — the present-mode

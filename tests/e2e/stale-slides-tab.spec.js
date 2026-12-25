@@ -32,7 +32,7 @@ async function openTabWhileExtensionIsOff(context, extensionId) {
   await extensionsPage.close();
 
   // The premise of the test: this tab has no content script.
-  await expect(slidesTab.locator("#speechwave-overlay")).toHaveCount(0);
+  await expect(slidesTab.locator("#speechwave-reaction-overlay")).toHaveCount(0);
   return slidesTab;
 }
 
@@ -54,7 +54,7 @@ test("a Slides tab opened before the extension loaded gets a reload message unti
   await expect(notice).toBeVisible();
 
   await slidesTab.reload();
-  await expect(slidesTab.locator("#speechwave-overlay")).toBeVisible();
+  await expect(slidesTab.locator("#speechwave-reaction-overlay")).toBeVisible();
 
   await popup.locator("#connect-btn").click();
   await expect(popup.locator("#dot")).not.toHaveClass(/connected/);

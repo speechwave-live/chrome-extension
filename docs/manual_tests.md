@@ -43,7 +43,7 @@ This automatically, for the duration of the run only:
   live Phoenix channel join.
 - **`reaction-overlay.spec.js`** — a real Participant sending a Reaction on
   `/t/:slug` → real Phoenix channel broadcast → the fixture page's content
-  script renders a `.floating-emoji` span on `#speechwave-overlay`.
+  script renders a `.floating-emoji` span on `#speechwave-reaction-overlay`.
 - **`stale-slides-tab.spec.js`** — a Slides tab opened while the extension
   is switched off, standing in for one opened before an install or update →
   asserts the popup asks for a reload after connecting, and stops asking once
@@ -51,10 +51,10 @@ This automatically, for the duration of the run only:
 - **`slide-detection.spec.js`** — mutating the fixture page's `aria-label`
   → asserts the popup's `#slide-indicator` updates to match.
 - **`fireworks.spec.js`** — triggering the dev-mode `TEST_FIREWORKS` popup
-  button → asserts a burst of spans appears on `#speechwave-overlay`.
+  button → asserts a burst of spans appears on `#speechwave-reaction-overlay`.
 - **`overlay-windowed-position.spec.js`** — a letterboxed presentation
   iframe (simulating Google Slides windowed present mode) → asserts
-  `#speechwave-overlay` anchors to the visible slide's rect, not the
+  `#speechwave-reaction-overlay` anchors to the visible slide's rect, not the
   iframe's outer rect.
 - **`overlay-fullscreen-position.spec.js`** — triggering
   `requestFullscreen()` on the fixture's presentation container → asserts
@@ -62,7 +62,7 @@ This automatically, for the duration of the run only:
   position doesn't shift.
 - **`overlay-editview-position.spec.js`** — a fixture simulating Google
   Slides edit view (`#canvas-container` at a known rect, no presentation
-  iframe) → asserts `#speechwave-overlay` anchors to that rect instead of
+  iframe) → asserts `#speechwave-reaction-overlay` anchors to that rect instead of
   the full browser viewport.
 - **`capture-script-sanity.spec.js`** — injects
   `docs/manual_tests/capture_real_google_slides_dom.js` into the local

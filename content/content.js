@@ -16,7 +16,7 @@ const EMOJI_CLEANUP_SAFETY_BUFFER_MS = 500;
 // top-layer reparenting below. See
 // docs/adr/0003-extension-overlay-anchored-to-present-iframe.md in the
 // speechwave-live/speechwave repo for why.
-const OVERLAY_MAX_Z_INDEX = 2147483647;
+const REACTION_OVERLAY_MAX_Z_INDEX = 2147483647;
 
 const DEFAULT_CONFIG = DEFAULT_REMOTE_CONFIG;
 
@@ -113,7 +113,7 @@ function getEditCanvasRect() {
   return rect.width > 0 && rect.height > 0 ? rect : null;
 }
 
-function syncOverlayPosition(overlay) {
+function syncReactionOverlayPosition(overlay) {
   const iframe = getPresentIframe();
   const rect = (iframe && (getSlideRect(iframe) || iframe.getBoundingClientRect())) || getEditCanvasRect();
   const tuning = remoteConfig.tuning;
@@ -138,7 +138,7 @@ function syncOverlayPosition(overlay) {
     overlay.style.top = `${round2(rect.bottom - height - marginY)}px`;
     overlay.style.right = "";
     overlay.style.bottom = "";
-    overlay.style.zIndex = OVERLAY_MAX_Z_INDEX;
+    overlay.style.zIndex = REACTION_OVERLAY_MAX_Z_INDEX;
   } else {
     // Neither a present iframe nor an edit-view canvas detected (Google
     // Slides' DOM changed and our selectors stopped matching, or some other
@@ -163,11 +163,11 @@ function syncOverlayPosition(overlay) {
   }
 }
 
-function getOrCreateOverlay() {
-  let overlay = document.getElementById("speechwave-overlay");
+function getOrCreateReactionOverlay() {
+  let overlay = document.getElementById("speechwave-reaction-overlay");
   if (!overlay) {
     overlay = document.createElement("div");
-    overlay.id = "speechwave-overlay";
+    overlay.id = "speechwave-reaction-overlay";
     overlay.style.cssText = [
       "position: fixed",
       "pointer-events: none",
@@ -175,7 +175,7 @@ function getOrCreateOverlay() {
     ].join(";");
     document.body.appendChild(overlay);
   }
-  syncOverlayPosition(overlay);
+  syncReactionOverlayPosition(overlay);
   return overlay;
 }
 
@@ -188,7 +188,7 @@ function getOrCreateOverlay() {
 // change this listener, re-run the capture-and-compare procedure in
 // docs/manual_tests.md before merging, and update that assumption's row.
 document.addEventListener("fullscreenchange", () => {
-  const overlay = document.getElementById("speechwave-overlay");
+  const overlay = document.getElementById("speechwave-reaction-overlay");
   if (!overlay) return;
   if (document.fullscreenElement) {
     document.fullscreenElement.appendChild(overlay);
@@ -200,7 +200,7 @@ document.addEventListener("fullscreenchange", () => {
 function spawnEmoji(emoji) {
   inFlight[emoji] = (inFlight[emoji] || 0) + 1;
 
-  const overlay = getOrCreateOverlay();
+  const overlay = getOrCreateReactionOverlay();
   const boxHeight = parseFloat(overlay.style.height) || 0;
   const tuning = remoteConfig.tuning;
 
@@ -254,7 +254,7 @@ function spawnFireworks(emoji) {
     return;
   }
 
-  const overlay = getOrCreateOverlay();
+  const overlay = getOrCreateReactionOverlay();
   const boxWidth = parseFloat(overlay.style.width) || 0;
   const boxHeight = parseFloat(overlay.style.height) || 0;
   const tuning = remoteConfig.tuning;
@@ -338,7 +338,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
 });
 
-getOrCreateOverlay();
+getOrCreateReactionOverlay();
 startSlideObserver();
 
 chrome.runtime.sendMessage({ type: "GET_REMOTE_CONFIG" }, (response) => {

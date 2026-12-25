@@ -22,6 +22,6 @@ test("a real Participant's Reaction reaches the fixture page's overlay via a liv
   await participantPage.locator('[phx-value-emoji="❤️"]').click();
 
   await expect(
-    fixturePage.locator("#speechwave-overlay .floating-emoji", { hasText: "❤️" })
+    fixturePage.locator("#speechwave-reaction-overlay .floating-emoji", { hasText: "❤️" })
   ).toBeVisible();
 });

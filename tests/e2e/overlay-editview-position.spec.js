@@ -6,7 +6,7 @@ test("overlay anchors to canvas-container's rect in Google Slides edit view, not
 }) => {
   const fixturePage = await openEditViewCanvasFixturePage(context);
 
-  const overlay = fixturePage.locator("#speechwave-overlay");
+  const overlay = fixturePage.locator("#speechwave-reaction-overlay");
   const box = await overlay.boundingBox();
 
   // #canvas-container is 800x450 at (100,50) -> getBoundingClientRect()

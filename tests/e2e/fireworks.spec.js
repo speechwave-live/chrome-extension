@@ -16,6 +16,6 @@ test("triggering TEST_FIREWORKS from the popup bursts spans onto the fixture pag
   await popup.locator("#test-fireworks-btn").click();
 
   await expect
-    .poll(() => fixturePage.locator("#speechwave-overlay span:not(.floating-emoji)").count())
+    .poll(() => fixturePage.locator("#speechwave-reaction-overlay span:not(.floating-emoji)").count())
     .toBeGreaterThan(1);
 });
