@@ -36,12 +36,12 @@ version 2. See [CHANGELOG.md](../../../CHANGELOG.md) for the full list.
       `web-store-listing.md`
 - [x] `storage` and `tabs` justifications updated from `submission-fields.md`
 - [x] Submitted via the Chrome Web Store Developer Dashboard, 2026-12-23.
-      Pending review.
+      Approved 2026-12-24, live on the store.
 
 ## After approval
 
-- [ ] Tag `v1.0.2`
-- [ ] Update the docs site (speechwave-live/docs#1)
+- [x] Tag `v1.0.2`
+- [x] Update the docs site (speechwave-live/docs#1)
 - [ ] Keep API version 1 on the server while 1.0.1 installs are still in use
 
 ## Files in this folder
