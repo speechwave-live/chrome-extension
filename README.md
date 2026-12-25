@@ -18,7 +18,7 @@ The extension has three parts.
 
 ```text
 Popup UI                Service Worker              Content Script
-(enters slug,      <->  (Phoenix Socket,        ->  (overlay, emojis,
+(enters Talk slug, <->  (Phoenix Socket,        ->  (overlay, emojis,
  shows status)           channel, routing)       <-   slide detection)
                               |
                               v
@@ -28,7 +28,7 @@ Popup UI                Service Worker              Content Script
 
 Message flow:
 
-- Popup to service worker: `SET_SLUG`, `GET_STATUS`, `START_SESSION`, `STOP_SESSION`, `CHECK_SLIDES_TABS`, `TEST_FIREWORKS`
+- Popup to service worker: `SET_TALK_SLUG`, `GET_STATUS`, `START_SESSION`, `STOP_SESSION`, `CHECK_SLIDES_TABS`, `TEST_FIREWORKS`
 - Service worker to popup: `SLIDE_CHANGED`, `CONNECT_ERROR`
 - Service worker to content scripts (Slides tabs only): `RENDER_EMOJI`, `SET_REMOTE_CONFIG`, `PING`, `TEST_FIREWORKS`
 - Content script to service worker: `SLIDE_CHANGED`, `GET_REMOTE_CONFIG`
@@ -124,7 +124,7 @@ The content script polls the adapter every 500ms via `setInterval`. When the sli
 |------|--------------|
 | `manifest.json` | Manifest V3 config, permissions, content/service worker registration |
 | `background/background.js` | Service worker: Phoenix Socket, channel, message routing, auto-reconnect |
-| `popup/popup.html` | API key setup, slug input, connection/session status |
+| `popup/popup.html` | API key setup, Talk slug input, connection/session status |
 | `popup/popup.js` | Popup logic: save key, send messages to service worker, show status |
 | `content/content.js` | Overlay, emoji/fireworks rendering, slide polling, message listener |
 | `lib/phoenix.js` | Phoenix JS client (loaded by service worker via `importScripts`) |
@@ -154,7 +154,7 @@ Then connect to a talk:
 4. Click Connect. The dot turns green when connected
 5. Open a Google Slides presentation to see the emoji overlay
 
-The extension auto-reconnects on service worker restart if a slug and API key were previously saved.
+The extension auto-reconnects on service worker restart if a Talk slug and API key were previously saved.
 
 ## Tasks
 

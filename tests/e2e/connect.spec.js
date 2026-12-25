@@ -21,7 +21,7 @@ test("supplying an API key and connecting to a talk reaches a real channel join"
   await expect(popup.locator("#main-section")).toBeVisible();
   await expect(popup.locator("#setup-section")).toBeHidden();
 
-  await popup.locator("#slug-input").fill(seeded.talkSlug);
+  await popup.locator("#talk-slug-input").fill(seeded.talkSlug);
   await popup.locator("#connect-btn").click();
 
   await expect(popup.locator("#dot")).toHaveClass(/connected/);
