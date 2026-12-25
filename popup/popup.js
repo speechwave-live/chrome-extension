@@ -6,7 +6,7 @@ const mainSection = document.getElementById("main-section");
 const apiKeyInput = document.getElementById("api-key-input");
 const saveApiKeyBtn = document.getElementById("save-api-key-btn");
 
-const slugInput = document.getElementById("slug-input");
+const talkSlugInput = document.getElementById("talk-slug-input");
 const connectBtn = document.getElementById("connect-btn");
 const dot = document.getElementById("dot");
 const statusText = document.getElementById("status-text");
@@ -21,7 +21,7 @@ const cancelSetup = document.getElementById("cancel-setup");
 const debugToggle = document.getElementById("debug-toggle");
 
 // Messages for the reasons the server gives when it refuses a channel join.
-// They arrive two ways: as the reply to the popup's own SET_SLUG, or as a
+// They arrive two ways: as the reply to the popup's own SET_TALK_SLUG, or as a
 // CONNECT_ERROR when the background reconnects on its own. Both share this
 // map so the two paths always show the same text.
 const CONNECT_ERROR_MESSAGES = {
@@ -153,9 +153,9 @@ connectBtn.addEventListener("click", () => {
       clearSession();
     });
   } else {
-    const slug = slugInput.value.trim();
-    if (!slug || !storedApiKey) return;
-    chrome.runtime.sendMessage({ type: "SET_SLUG", slug, apiKey: storedApiKey }, (response) => {
+    const talkSlug = talkSlugInput.value.trim();
+    if (!talkSlug || !storedApiKey) return;
+    chrome.runtime.sendMessage({ type: "SET_TALK_SLUG", talkSlug, apiKey: storedApiKey }, (response) => {
       setStatus(response?.connected ?? false);
       if (response?.error) {
         setError(CONNECT_ERROR_MESSAGES[response.error] || "Connection failed");
@@ -204,8 +204,11 @@ chrome.storage.sync.get(["apiKey"], ({ apiKey }) => {
     storedApiKey = apiKey;
     showMain();
 
-    chrome.storage.local.get(["slug", "sessionId", "sessionLabel"], ({ slug, sessionId, sessionLabel }) => {
-      if (slug) slugInput.value = slug;
+    // `slug` is the old name of the talkSlug key. The service worker moves the
+    // value to the new key, but the popup may open before that has happened.
+    chrome.storage.local.get(["talkSlug", "slug", "sessionId", "sessionLabel"], ({ talkSlug, slug: legacySlug, sessionId, sessionLabel }) => {
+      const savedTalkSlug = talkSlug || legacySlug;
+      if (savedTalkSlug) talkSlugInput.value = savedTalkSlug;
       if (sessionId) {
         currentSessionId = sessionId;
         // No label is saved if the session began before the extension stored it.

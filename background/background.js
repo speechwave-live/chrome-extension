@@ -105,14 +105,30 @@ function notifyPopup(msg) {
 }
 
 /**
- * Read slug + apiKey from storage and call connect() if both are present
- * and no connection is currently active.
+ * Read the saved Talk slug and pass it to callback (undefined if there is none).
+ *
+ * Versions up to 1.0.2 saved it under the key `slug`. A value found only there
+ * is moved to `talkSlug`, so an updated install still reconnects.
+ */
+function readTalkSlug(callback) {
+  chrome.storage.local.get(['talkSlug', 'slug'], ({ talkSlug, slug: legacySlug }) => {
+    if (!talkSlug && legacySlug) {
+      chrome.storage.local.set({ talkSlug: legacySlug });
+      chrome.storage.local.remove('slug');
+    }
+    callback(talkSlug || legacySlug);
+  });
+}
+
+/**
+ * Read the Talk slug + apiKey from storage and call connect() if both are
+ * present and no connection is currently active.
  */
 function reconnectFromStorage() {
-  chrome.storage.local.get('slug', ({ slug }) => {
-    if (slug) {
+  readTalkSlug((talkSlug) => {
+    if (talkSlug) {
       chrome.storage.sync.get('apiKey', ({ apiKey }) => {
-        if (apiKey && !isConnected()) connect(slug, apiKey);
+        if (apiKey && !isConnected()) connect(talkSlug, apiKey);
       });
     }
   });
@@ -122,7 +138,7 @@ function reconnectFromStorage() {
 // connect()
 // ---------------------------------------------------------------------------
 
-function connect(slug, apiKey, onResult) {
+function connect(talkSlug, apiKey, onResult) {
   // Tear down any existing connection first
   if (socket) {
     socket.disconnect();
@@ -157,9 +173,9 @@ function connect(slug, apiKey, onResult) {
   });
 
   s.connect();
-  debug('connect()', slug);
+  debug('connect()', talkSlug);
 
-  const c = s.channel(`reactions:${slug}`, { api_key: apiKey, api_version: API_VERSION });
+  const c = s.channel(`reactions:${talkSlug}`, { api_key: apiKey, api_version: API_VERSION });
   socket = s;
   channel = c;
 
@@ -170,7 +186,7 @@ function connect(slug, apiKey, onResult) {
 
   c.join()
     .receive('ok', (payload) => {
-      console.info(`[Speechwave SW] Joined reactions:${slug}`);
+      console.info(`[Speechwave SW] Joined reactions:${talkSlug}`);
       if (payload && payload.settings && payload.tuning) {
         lastKnownSettings = payload.settings;
         lastKnownTuning = payload.tuning;
@@ -212,10 +228,10 @@ function connect(slug, apiKey, onResult) {
 // ---------------------------------------------------------------------------
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg.type === 'SET_SLUG') {
-    // Persist the slug so we can reconnect after service worker restart
-    chrome.storage.local.set({ slug: msg.slug });
-    connect(msg.slug, msg.apiKey, sendResponse);
+  if (msg.type === 'SET_TALK_SLUG') {
+    // Persist the Talk slug so we can reconnect after service worker restart
+    chrome.storage.local.set({ talkSlug: msg.talkSlug });
+    connect(msg.talkSlug, msg.apiKey, sendResponse);
     return true; // keep message channel open for async join result
 
   } else if (msg.type === 'DISCONNECT') {
@@ -225,7 +241,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       channel = null;
       currentSlide = 0;
     }
-    chrome.storage.local.remove('slug');
+    chrome.storage.local.remove(['talkSlug', 'slug']);
     sendResponse({ connected: false });
 
   } else if (msg.type === 'GET_STATUS') {

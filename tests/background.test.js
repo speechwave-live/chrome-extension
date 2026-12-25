@@ -80,7 +80,8 @@ class MockSocket {
 // --- Load helper ---
 
 function loadBackground({
-  slug = null,
+  talkSlug = null,
+  legacySlug = null, // saved under the key `slug`, as v1.0.2 and earlier did
   apiKey = null,
   lastKnownSettings = null,
   lastKnownTuning = null,
@@ -89,12 +90,16 @@ function loadBackground({
   global.Phoenix = { Socket: MockSocket };
   global.DEFAULT_REMOTE_CONFIG = require("../lib/default_remote_config").DEFAULT_REMOTE_CONFIG;
 
-  chrome.storage.local.get.mockImplementation((_key, callback) => {
-    callback({
-      ...(slug ? { slug } : {}),
-      ...(lastKnownSettings ? { lastKnownSettings } : {}),
-      ...(lastKnownTuning ? { lastKnownTuning } : {}),
-    });
+  const stored = {
+    ...(talkSlug ? { talkSlug } : {}),
+    ...(legacySlug ? { slug: legacySlug } : {}),
+    ...(lastKnownSettings ? { lastKnownSettings } : {}),
+    ...(lastKnownTuning ? { lastKnownTuning } : {}),
+  };
+  // Like Chrome, return only the keys that were asked for.
+  chrome.storage.local.get.mockImplementation((keys, callback) => {
+    const names = typeof keys === "object" && !Array.isArray(keys) ? Object.keys(keys) : [].concat(keys);
+    callback(Object.fromEntries(names.filter((n) => n in stored).map((n) => [n, stored[n]])));
   });
   chrome.storage.sync.get.mockImplementation((_key, callback) => {
     callback(apiKey ? { apiKey } : {});
@@ -135,10 +140,10 @@ describe("GET_STATUS", () => {
     expect(sendResponse).toHaveBeenCalledWith({ connected: false, slide: 0 });
   });
 
-  test("returns connected: true after SET_SLUG initiates a connection", () => {
+  test("returns connected: true after SET_TALK_SLUG initiates a connection", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "my-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "my-talk", apiKey: "key" }, {}, jest.fn());
 
     const sendResponse = jest.fn();
     messageHandler({ type: "GET_STATUS" }, {}, sendResponse);
@@ -148,23 +153,23 @@ describe("GET_STATUS", () => {
 });
 
 // ---------------------------------------------------------------------------
-// SET_SLUG
+// SET_TALK_SLUG
 // ---------------------------------------------------------------------------
 
-describe("SET_SLUG", () => {
-  test("saves slug to local storage", () => {
+describe("SET_TALK_SLUG", () => {
+  test("saves Talk slug to local storage", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "my-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "my-talk", apiKey: "key" }, {}, jest.fn());
 
-    expect(chrome.storage.local.set).toHaveBeenCalledWith({ slug: "my-talk" });
+    expect(chrome.storage.local.set).toHaveBeenCalledWith({ talkSlug: "my-talk" });
   });
 
   test("responds with connected: true after channel join succeeds", () => {
     const { messageHandler } = loadBackground();
     const sendResponse = jest.fn();
 
-    messageHandler({ type: "SET_SLUG", slug: "my-talk", apiKey: "key" }, {}, sendResponse);
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "my-talk", apiKey: "key" }, {}, sendResponse);
 
     // Simulate server confirming the join
     mockChannel.joinReceiveHandlers["ok"]({});
@@ -176,7 +181,7 @@ describe("SET_SLUG", () => {
     const { messageHandler } = loadBackground();
     const sendResponse = jest.fn();
 
-    messageHandler({ type: "SET_SLUG", slug: "bad-slug", apiKey: "key" }, {}, sendResponse);
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "bad-slug", apiKey: "key" }, {}, sendResponse);
 
     mockChannel.joinReceiveHandlers["error"]({ reason: "not_found" });
 
@@ -186,16 +191,16 @@ describe("SET_SLUG", () => {
   test("creates a Phoenix socket and connects", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "my-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "my-talk", apiKey: "key" }, {}, jest.fn());
 
     expect(mockSocket).not.toBeNull();
     expect(mockSocket.isConnected()).toBe(true);
   });
 
-  test("joins channel for the given slug", () => {
+  test("joins channel for the given Talk slug", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "cool-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "cool-talk", apiKey: "key" }, {}, jest.fn());
 
     expect(mockChannel).not.toBeNull();
     expect(mockChannel.topic).toBe("reactions:cool-talk");
@@ -204,7 +209,7 @@ describe("SET_SLUG", () => {
   test("declares API version 2 next to the API key in the join params", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "cool-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "cool-talk", apiKey: "key" }, {}, jest.fn());
 
     expect(mockChannel.params).toEqual({ api_key: "key", api_version: 2 });
   });
@@ -218,7 +223,7 @@ describe("DISCONNECT", () => {
   test("disconnects socket and responds with connected: false", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const sendResponse = jest.fn();
     messageHandler({ type: "DISCONNECT" }, {}, sendResponse);
@@ -226,19 +231,19 @@ describe("DISCONNECT", () => {
     expect(sendResponse).toHaveBeenCalledWith({ connected: false });
   });
 
-  test("clears slug from local storage so auto-reconnect does not fire", () => {
+  test("clears Talk slug from local storage so auto-reconnect does not fire", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     messageHandler({ type: "DISCONNECT" }, {}, jest.fn());
 
-    expect(chrome.storage.local.remove).toHaveBeenCalledWith("slug");
+    expect(chrome.storage.local.remove).toHaveBeenCalledWith(["talkSlug", "slug"]);
   });
 
   test("GET_STATUS returns not connected after DISCONNECT", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     messageHandler({ type: "DISCONNECT" }, {}, jest.fn());
 
     const sendResponse = jest.fn();
@@ -281,7 +286,7 @@ describe("SLIDE_CHANGED", () => {
   test("pushes slide_changed to channel when connected", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     messageHandler({ type: "SLIDE_CHANGED", slide: 9 }, {}, jest.fn());
 
     expect(mockChannel._lastPush).toMatchObject({
@@ -295,7 +300,7 @@ describe("SLIDE_CHANGED", () => {
 
     messageHandler({ type: "SLIDE_CHANGED", slide: 4 }, {}, jest.fn());
 
-    // mockChannel is null because SET_SLUG was never called
+    // mockChannel is null because SET_TALK_SLUG was never called
     expect(mockChannel).toBeNull();
   });
 });
@@ -312,7 +317,7 @@ describe("remote config from channel join", () => {
       callback([{ id: 5 }]);
     });
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
       settings: { reaction_overlay_size_percent: 35, fireworks_enabled: false },
@@ -334,7 +339,7 @@ describe("remote config from channel join", () => {
       callback([{ id: 5 }]);
     });
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     mockChannel.joinReceiveHandlers["ok"]({});
 
     expect(chrome.tabs.sendMessage).not.toHaveBeenCalled();
@@ -344,7 +349,7 @@ describe("remote config from channel join", () => {
     const { messageHandler } = loadBackground();
     const sendResponse = jest.fn();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, sendResponse);
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, sendResponse);
     mockChannel.joinReceiveHandlers["ok"]({});
 
     expect(sendResponse).toHaveBeenCalledWith({ connected: true });
@@ -357,7 +362,7 @@ describe("remote config from channel join", () => {
       callback([{ id: 5 }]);
     });
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     mockChannel.joinReceiveHandlers["ok"]({
       settings: { reaction_overlay_size_percent: 35, fireworks_enabled: false },
       tuning: { min_reaction_overlay_size_percent: 10 },
@@ -386,7 +391,7 @@ describe("GET_REMOTE_CONFIG", () => {
   test("returns last-known config after a successful join", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
       settings: { reaction_overlay_size_percent: 60, fireworks_enabled: false },
@@ -403,7 +408,7 @@ describe("GET_REMOTE_CONFIG", () => {
   test("persists settings/tuning to storage.local on successful join", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const payload = {
       settings: { reaction_overlay_size_percent: 45, fireworks_enabled: true },
@@ -476,7 +481,7 @@ describe("START_SESSION", () => {
   test("pushes start_session to channel when connected", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     const sendResponse = jest.fn();
     messageHandler({ type: "START_SESSION" }, {}, sendResponse);
@@ -498,7 +503,7 @@ describe("STOP_SESSION", () => {
   test("pushes stop_session with sessionId to channel when connected", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     messageHandler({ type: "STOP_SESSION", sessionId: "session-1" }, {}, jest.fn());
 
@@ -517,7 +522,7 @@ describe("new_reaction channel event", () => {
   test("broadcasts RENDER_EMOJI to Google Slides tabs", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     chrome.tabs.query.mockImplementation((_query, callback) => {
       callback([{ id: 42 }]);
@@ -546,11 +551,11 @@ describe("stale connection handlers", () => {
     const { messageHandler } = loadBackground();
 
     // First connect (e.g., auto-reconnect with old API key)
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "old-key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "old-key" }, {}, jest.fn());
     const staleChannel = mockChannel;
 
     // Second connect before the first join completes (user entered new key)
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "new-key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "new-key" }, {}, jest.fn());
 
     // Current connection should be alive
     const statusBefore = jest.fn();
@@ -570,10 +575,10 @@ describe("stale connection handlers", () => {
   test("stale join error does not send CONNECT_ERROR to popup", () => {
     const { messageHandler } = loadBackground();
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "old-key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "old-key" }, {}, jest.fn());
     const staleChannel = mockChannel;
 
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "new-key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "new-key" }, {}, jest.fn());
 
     chrome.runtime.sendMessage.mockClear();
 
@@ -603,7 +608,7 @@ describe("channel closed by the server", () => {
 
   test("disconnects and sends CONNECT_ERROR closed_by_server to the popup", () => {
     const { messageHandler } = loadBackground();
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     mockChannel._closeHandler();
 
@@ -612,9 +617,9 @@ describe("channel closed by the server", () => {
 
   test("reports the close after the user disconnected and connected again", () => {
     const { messageHandler } = loadBackground();
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     messageHandler({ type: "DISCONNECT" }, {}, jest.fn());
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
 
     mockChannel._closeHandler();
 
@@ -623,8 +628,8 @@ describe("channel closed by the server", () => {
 
   test("reports the close after the user switched talks", () => {
     const { messageHandler } = loadBackground();
-    messageHandler({ type: "SET_SLUG", slug: "first-talk", apiKey: "key" }, {}, jest.fn());
-    messageHandler({ type: "SET_SLUG", slug: "second-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "first-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "second-talk", apiKey: "key" }, {}, jest.fn());
 
     mockChannel._closeHandler();
 
@@ -633,9 +638,9 @@ describe("channel closed by the server", () => {
 
   test("ignores a late close of the previous talk's channel", () => {
     const { messageHandler } = loadBackground();
-    messageHandler({ type: "SET_SLUG", slug: "first-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "first-talk", apiKey: "key" }, {}, jest.fn());
     const previousChannel = mockChannel;
-    messageHandler({ type: "SET_SLUG", slug: "second-talk", apiKey: "key" }, {}, jest.fn());
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "second-talk", apiKey: "key" }, {}, jest.fn());
 
     previousChannel._closeHandler();
 
@@ -653,44 +658,64 @@ describe("channel closed by the server", () => {
 // ---------------------------------------------------------------------------
 
 describe("auto-reconnect on startup", () => {
-  test("calls connect when slug and apiKey are found in storage", () => {
-    loadBackground({ slug: "saved-talk", apiKey: "saved-key" });
+  test("calls connect when Talk slug and apiKey are found in storage", () => {
+    loadBackground({ talkSlug: "saved-talk", apiKey: "saved-key" });
 
     expect(mockSocket).not.toBeNull();
     expect(mockSocket.isConnected()).toBe(true);
   });
 
-  test("does not connect when no slug in storage", () => {
-    loadBackground({ slug: null, apiKey: "saved-key" });
+  test("does not connect when no Talk slug in storage", () => {
+    loadBackground({ talkSlug: null, apiKey: "saved-key" });
 
     expect(mockSocket).toBeNull();
   });
 
-  test("does not connect when slug exists but no apiKey", () => {
-    loadBackground({ slug: "saved-talk", apiKey: null });
+  test("does not connect when Talk slug exists but no apiKey", () => {
+    loadBackground({ talkSlug: "saved-talk", apiKey: null });
 
     expect(mockSocket).toBeNull();
+  });
+
+  test("reconnects from a Talk slug saved under the old key", () => {
+    loadBackground({ legacySlug: "old-talk", apiKey: "saved-key" });
+
+    expect(mockChannel.topic).toBe("reactions:old-talk");
+  });
+
+  test("moves a Talk slug saved under the old key to the new key", () => {
+    loadBackground({ legacySlug: "old-talk" });
+
+    expect(chrome.storage.local.set).toHaveBeenCalledWith({ talkSlug: "old-talk" });
+    expect(chrome.storage.local.remove).toHaveBeenCalledWith("slug");
+  });
+
+  test("prefers the new key when both are in storage", () => {
+    loadBackground({ talkSlug: "new-talk", legacySlug: "old-talk", apiKey: "saved-key" });
+
+    expect(mockChannel.topic).toBe("reactions:new-talk");
+    expect(chrome.storage.local.set).not.toHaveBeenCalledWith({ talkSlug: "old-talk" });
   });
 
   test("skips auto-reconnect when already connected", () => {
     const { messageHandler } = loadBackground();
 
-    // Connect via SET_SLUG first
-    messageHandler({ type: "SET_SLUG", slug: "talk", apiKey: "key" }, {}, jest.fn());
+    // Connect via SET_TALK_SLUG first
+    messageHandler({ type: "SET_TALK_SLUG", talkSlug: "talk", apiKey: "key" }, {}, jest.fn());
     const firstSocket = mockSocket;
 
-    // Simulate auto-reconnect callback firing (reads slug+apiKey from storage)
-    // In real life this races with SET_SLUG on SW restart
+    // Simulate auto-reconnect callback firing (reads talkSlug+apiKey from storage)
+    // In real life this races with SET_TALK_SLUG on SW restart
     chrome.storage.local.get.mockImplementation((_key, callback) => {
-      callback({ slug: "talk" });
+      callback({ talkSlug: "talk" });
     });
     chrome.storage.sync.get.mockImplementation((_key, callback) => {
       callback({ apiKey: "key" });
     });
 
     // Manually trigger the auto-reconnect logic
-    chrome.storage.local.get("slug", ({ slug }) => {
-      if (slug) {
+    chrome.storage.local.get("talkSlug", ({ talkSlug }) => {
+      if (talkSlug) {
         chrome.storage.sync.get("apiKey", ({ apiKey }) => {
           // This is the guard: don't connect if already connected
           if (apiKey && firstSocket.isConnected()) {

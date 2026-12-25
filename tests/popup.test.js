@@ -11,7 +11,7 @@ const POPUP_HTML = `
   <div id="main-section" style="display:none">
     <div id="dot"></div>
     <span id="status-text">Disconnected</span>
-    <input id="slug-input" type="text" />
+    <input id="talk-slug-input" type="text" />
     <button id="connect-btn">Connect</button>
     <div id="error-msg" style="display:none"></div>
     <div id="session-section" style="display:none">
@@ -54,8 +54,10 @@ function loadPopup({ apiKey = null, localData = {}, devMode = false, connected =
     }
   });
 
-  chrome.storage.local.get.mockImplementation((_keys, callback) => {
-    callback(localData);
+  // Like Chrome, return only the keys that were asked for.
+  chrome.storage.local.get.mockImplementation((keys, callback) => {
+    const names = Array.isArray(keys) ? keys : Object.keys(keys);
+    callback(Object.fromEntries(names.filter((n) => n in localData).map((n) => [n, localData[n]])));
   });
 
   chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
@@ -102,9 +104,14 @@ describe("initialization", () => {
     );
   });
 
-  test("restores slug from local storage when API key exists", () => {
-    loadPopup({ apiKey: "test-key", localData: { slug: "my-talk" } });
-    expect(document.getElementById("slug-input").value).toBe("my-talk");
+  test("restores Talk slug from local storage when API key exists", () => {
+    loadPopup({ apiKey: "test-key", localData: { talkSlug: "my-talk" } });
+    expect(document.getElementById("talk-slug-input").value).toBe("my-talk");
+  });
+
+  test("restores a Talk slug saved under the old key", () => {
+    loadPopup({ apiKey: "test-key", localData: { slug: "old-talk" } });
+    expect(document.getElementById("talk-slug-input").value).toBe("old-talk");
   });
 });
 
@@ -154,35 +161,35 @@ describe("saving API key", () => {
 });
 
 describe("connect button", () => {
-  test("sends SET_SLUG with slug and stored API key", () => {
+  test("sends SET_TALK_SLUG with Talk slug and stored API key", () => {
     loadPopup({ apiKey: "stored-key" });
-    document.getElementById("slug-input").value = "my-talk";
+    document.getElementById("talk-slug-input").value = "my-talk";
 
     chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
-      if (msg.type === "SET_SLUG" && callback) callback({ connected: true });
+      if (msg.type === "SET_TALK_SLUG" && callback) callback({ connected: true });
       if (msg.type === "GET_STATUS" && callback)
         callback({ connected: false, slide: 0 });
     });
 
     document.getElementById("connect-btn").click();
 
-    const setSlugCall = chrome.runtime.sendMessage.mock.calls.find(
-      ([msg]) => msg.type === "SET_SLUG"
+    const setTalkSlugCall = chrome.runtime.sendMessage.mock.calls.find(
+      ([msg]) => msg.type === "SET_TALK_SLUG"
     );
-    expect(setSlugCall).toBeDefined();
-    expect(setSlugCall[0]).toMatchObject({
-      type: "SET_SLUG",
-      slug: "my-talk",
+    expect(setTalkSlugCall).toBeDefined();
+    expect(setTalkSlugCall[0]).toMatchObject({
+      type: "SET_TALK_SLUG",
+      talkSlug: "my-talk",
       apiKey: "stored-key",
     });
   });
 
   test("updates status text on successful connect", () => {
     loadPopup({ apiKey: "stored-key" });
-    document.getElementById("slug-input").value = "my-talk";
+    document.getElementById("talk-slug-input").value = "my-talk";
 
     chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
-      if (callback) callback(msg.type === "SET_SLUG" ? { connected: true } : { connected: false, slide: 0 });
+      if (callback) callback(msg.type === "SET_TALK_SLUG" ? { connected: true } : { connected: false, slide: 0 });
     });
 
     document.getElementById("connect-btn").click();
@@ -192,15 +199,15 @@ describe("connect button", () => {
     );
   });
 
-  test("does nothing when slug is empty", () => {
+  test("does nothing when Talk slug is empty", () => {
     loadPopup({ apiKey: "stored-key" });
-    document.getElementById("slug-input").value = "";
+    document.getElementById("talk-slug-input").value = "";
     document.getElementById("connect-btn").click();
 
-    const setSlugCall = chrome.runtime.sendMessage.mock.calls.find(
-      ([msg]) => msg.type === "SET_SLUG"
+    const setTalkSlugCall = chrome.runtime.sendMessage.mock.calls.find(
+      ([msg]) => msg.type === "SET_TALK_SLUG"
     );
-    expect(setSlugCall).toBeUndefined();
+    expect(setTalkSlugCall).toBeUndefined();
   });
 });
 
@@ -297,9 +304,9 @@ describe("refusal reasons (API version 2)", () => {
 
   function clickConnectAndReply(reply) {
     loadPopup({ apiKey: "stored-key" });
-    document.getElementById("slug-input").value = "my-talk";
+    document.getElementById("talk-slug-input").value = "my-talk";
     chrome.runtime.sendMessage.mockImplementation((msg, callback) => {
-      if (msg.type === "SET_SLUG" && callback) callback(reply);
+      if (msg.type === "SET_TALK_SLUG" && callback) callback(reply);
     });
     document.getElementById("connect-btn").click();
   }
@@ -452,9 +459,9 @@ describe("reload notice for Slides tabs without a content script", () => {
   // Returns a function that changes what the background says about the tabs.
   function openPopup({ reloadNeeded, connectReply = { connected: true }, startReply = { session_id: 1, label: "Session 1" } }) {
     loadPopup({ apiKey: "stored-key" });
-    document.getElementById("slug-input").value = "my-talk";
+    document.getElementById("talk-slug-input").value = "my-talk";
     const replies = {
-      SET_SLUG: connectReply,
+      SET_TALK_SLUG: connectReply,
       START_SESSION: startReply,
       DISCONNECT: { connected: false },
       CHECK_SLIDES_TABS: { reloadNeeded },
